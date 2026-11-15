@@ -3,6 +3,7 @@
 
 import tomllib
 from pathlib import Path
+from typing import Any
 
 import platformdirs
 
@@ -10,6 +11,24 @@ from vcr_tui.config.defaults import get_default_config
 from vcr_tui.config.models import Config
 
 CONFIG_NAMES = ('vcr-tui.toml', '.vcr-tui.toml')
+
+
+class ConfigError(Exception):
+    """A config file that cannot be read or does not describe valid channels."""
+
+    def __init__(self, path: Path, problem: object) -> None:
+        """Join the file and the problem into one message."""
+        super().__init__(f'{path}: {problem}')
+
+
+def _read_toml(path: Path) -> dict[str, Any]:
+    try:
+        with path.open('rb') as f:
+            return tomllib.load(f)
+    except tomllib.TOMLDecodeError as exc:
+        raise ConfigError(path, exc) from exc
+    except OSError as exc:
+        raise ConfigError(path, exc.strerror or exc) from exc
 
 
 def _find_config_files(start_path: Path) -> list[Path]:
@@ -21,19 +40,18 @@ def _find_config_files(start_path: Path) -> list[Path]:
             config_path = current / name
             if config_path.exists():
                 configs.append(config_path)
-                with config_path.open('rb') as f:
-                    data = tomllib.load(f)
-                    if data.get('root', False):
-                        return configs
+                if _read_toml(config_path).get('root', False):
+                    return configs
         current = current.parent
 
     return configs
 
 
 def _load_config_file(path: Path) -> Config:
-    with path.open('rb') as f:
-        data = tomllib.load(f)
-    return Config.from_dict(data)
+    try:
+        return Config.from_dict(_read_toml(path))
+    except (AttributeError, KeyError, TypeError) as exc:
+        raise ConfigError(path, f'invalid channel definition ({exc!r})') from exc
 
 
 def load_global_config() -> Config | None:
