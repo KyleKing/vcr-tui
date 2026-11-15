@@ -25,7 +25,29 @@ from vcr_tui.preview.git_source import GitError
 from vcr_tui.preview.yaml_parser import LoadError
 
 
-@click.group(invoke_without_command=True)
+class _DirectoryOrCommandGroup(click.Group):
+    """Group whose optional DIRECTORY argument may be omitted before a subcommand."""
+
+    def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
+        """Insert the default directory when the first operand is a subcommand name.
+
+        Returns:
+            The remaining arguments after parsing.
+        """
+        skip_value = False
+        for index, arg in enumerate(args):
+            if skip_value:
+                skip_value = False
+            elif arg in {'-c', '--channel'}:
+                skip_value = True
+            elif not arg.startswith('-'):
+                if arg in self.commands:
+                    args = [*args[:index], '.', *args[index:]]
+                break
+        return super().parse_args(ctx, args)
+
+
+@click.group(cls=_DirectoryOrCommandGroup, invoke_without_command=True)
 @click.argument(
     'directory',
     type=click.Path(exists=True, file_okay=False, path_type=Path),

@@ -241,7 +241,15 @@ class TestChannels:
         assert 'custom: enabled' in result.output
 
 
-class TestUnreadableInputs:
+class TestDocumentedInvocations:
+    def test_files_without_a_directory_uses_the_current_one(
+        self, runner: CliRunner, workspace: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.chdir(workspace)
+        result = runner.invoke(main, ['files'])
+        assert result.exit_code == 0
+        assert result.output.strip() == str(Path('proj') / 'cassettes' / 'example_api.yaml')
+
     def test_malformed_cassette_is_a_one_line_error(
         self, runner: CliRunner, tmp_path: Path
     ) -> None:

@@ -35,9 +35,11 @@ quits.
 The same directory is browsable from the shell. `files` lists what the active
 channel matches, `keys` lists the key paths inside one file, `preview` renders
 a file or a single key, and `channels` lists what is configured. `FILE` is a
-path from the current directory rather than from `DIRECTORY`:
+path from the current directory rather than from `DIRECTORY`, which defaults
+to the current directory:
 
 ```sh
+vcr-tui files
 vcr-tui path/to/cassettes files
 vcr-tui path/to/cassettes keys path/to/cassettes/example_api.yaml
 vcr-tui path/to/cassettes preview path/to/cassettes/example_api.yaml \
