@@ -238,6 +238,11 @@ async def test_cycle_channel_switches_discovery(tmp_path: Path) -> None:
         assert file_list.highlighted == names.index('example_api.yaml')
         assert standalone.name not in [p.name for p in file_list._files]
 
+        for key, channel in (('[', 'yaml'), (']', 'vcr'), (']', 'json'), ('[', 'vcr')):
+            await pilot.press(key)
+            await _settled(pilot)
+            assert screen.channel == channel
+
 
 MALFORMED = 'interactions:\n- request:\n    uri: [oops\n  bad: : x\n'
 

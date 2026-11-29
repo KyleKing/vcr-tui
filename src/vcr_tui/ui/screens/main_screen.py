@@ -89,7 +89,21 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         Binding('r', 'reload_files', 'Rescan'),
         Binding('/', 'filter_panes', 'Filter'),
         Binding('y', 'copy', 'Copy', show=False),
-        Binding('c', 'cycle_channel', 'Channel'),
+        Binding('c', 'step_channel(1)', 'Channel'),
+        Binding(
+            'left_square_bracket',
+            'step_channel(-1)',
+            'Previous channel',
+            show=False,
+            key_display='[',
+        ),
+        Binding(
+            'right_square_bracket',
+            'step_channel(1)',
+            'Next channel',
+            show=False,
+            key_display=']',
+        ),
         Binding('v', 'toggle_view', 'Requests/raw'),
         Binding('a', 'audit', 'Audit'),
         Binding('d', 'diff', 'Diff vs HEAD'),
@@ -160,17 +174,15 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         """Rescan the directory for files."""
         self._discover_files(rescan=True)
 
-    def action_cycle_channel(self) -> None:
-        """Switch to the next enabled channel and rediscover files."""
+    def action_step_channel(self, step: int) -> None:
+        """Switch to the next or previous enabled channel and rediscover files."""
         enabled = [ch.name for ch in self.config.channels if ch.enabled]
         if len(enabled) < MIN_CHANNELS_TO_CYCLE:
+            self.notify('Only one channel is enabled.')
             return
         current = self._resolved_channel_name()
-        try:
-            index = enabled.index(current) if current is not None else -1
-        except ValueError:
-            index = -1
-        self.channel = enabled[(index + 1) % len(enabled)]
+        index = enabled.index(current) if current in enabled else (-1 if step > 0 else 0)
+        self.channel = enabled[(index + step) % len(enabled)]
         self._update_header_title()
         self._discover_files()
 
