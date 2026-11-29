@@ -84,6 +84,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         Binding('q', 'quit', 'Quit'),
         Binding('r', 'reload_files', 'Rescan'),
         Binding('/', 'filter_panes', 'Filter'),
+        Binding('y', 'copy', 'Copy', show=False),
         Binding('c', 'cycle_channel', 'Cycle channel'),
         Binding('v', 'toggle_view', 'Requests/raw'),
         Binding('a', 'audit', 'Audit'),
@@ -168,6 +169,19 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         self.channel = enabled[(index + 1) % len(enabled)]
         self._update_header_title()
         self._discover_files()
+
+    def action_copy(self) -> None:
+        """Copy the preview when a content pane has focus, else the selected file's path."""
+        text = self.query_one('#preview-panel', PreviewPanelWidget).copy_text
+        focused_id = self.focused.id if self.focused is not None else None
+        if focused_id in {'interaction-list', 'yaml-viewer'} and text is not None:
+            self.app.copy_to_clipboard(text)
+            self.notify('Copied the preview')
+        elif self._current_file is not None:
+            self.app.copy_to_clipboard(str(self._current_file))
+            self.notify(f'Copied the path of {self._current_file.name}', markup=False)
+        else:
+            self.notify('Nothing to copy.', severity='warning')
 
     def _resolved_channel_name(self) -> str | None:
         channel = self.config.get_channel(self.channel)

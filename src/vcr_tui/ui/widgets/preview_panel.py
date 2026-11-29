@@ -11,7 +11,7 @@ from rich.table import Table
 from rich.text import Text
 from textual.widgets import Static
 
-from vcr_tui.preview.cassette import HttpMessage, Interaction, body_summary
+from vcr_tui.preview.cassette import HttpMessage, Interaction, body_summary, render_text
 from vcr_tui.preview.types import PreviewResult
 
 LEXER_MAP = {
@@ -47,6 +47,12 @@ class PreviewPanelWidget(Static):
 
     _result: PreviewResult | None = None
     _build: Callable[[], RenderableType] | None = None
+    _copy_text: str | None = None
+
+    @property
+    def copy_text(self) -> str | None:
+        """Plain text of the shown preview, or None while a hint or error is shown."""
+        return self._copy_text
 
     def on_mount(self) -> None:
         """Re-render the preview when the Textual theme changes."""
@@ -55,26 +61,31 @@ class PreviewPanelWidget(Static):
     def set_preview(self, result: PreviewResult) -> None:
         """Render a preview result with the lexer matching its formatter."""
         self._result = result
+        self._copy_text = result.content
         self._show(lambda: self._syntax(result.content, result.formatter, line_numbers=True))
 
     def set_interaction(self, interaction: Interaction) -> None:
         """Render an interaction: summary line, then request and response sections."""
         self._result = None
+        self._copy_text = render_text(interaction)
         self._show(lambda: self._interaction_view(interaction))
 
     def show_error(self, message: str) -> None:
         """Show a load failure, bold so it reads without colour."""
         self._result = None
+        self._copy_text = None
         self._show(lambda: Text.assemble(('Cannot preview\n', 'bold'), message))
 
     def show_hint(self, message: str) -> None:
         """Show what to do next when there is nothing to preview."""
         self._result = None
+        self._copy_text = None
         self._show(lambda: Text(message, style='dim'))
 
     def clear_preview(self) -> None:
         """Blank the panel."""
         self._result = None
+        self._copy_text = None
         self._build = None
         self.update('')
 

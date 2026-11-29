@@ -82,6 +82,13 @@ async def test_highlight_previews_request_and_response(tmp_path: Path) -> None:
         assert 'status.code: 201' in bar
         assert 'request.method: POST' in bar
 
+        await pilot.press('y')
+        assert 'jane@example.com' in app.clipboard
+        assert app.clipboard.startswith('POST https://api.example.com/users\n-> 201')
+
+        await pilot.press('shift+tab', 'y')
+        assert app.clipboard.endswith('example_api.yaml')
+
 
 async def test_filter_targets_interactions(tmp_path: Path) -> None:
     app = _cassette_app(tmp_path)
