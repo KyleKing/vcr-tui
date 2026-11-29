@@ -9,6 +9,8 @@ from textual.message import Message
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
 
+from vcr_tui.ui.widgets.vim_list import VimOptionList
+
 
 class FileSelected(Message):
     """Posted when the user picks a file from the list."""
@@ -19,7 +21,7 @@ class FileSelected(Message):
         super().__init__()
 
 
-class FileListWidget(OptionList):
+class FileListWidget(VimOptionList):
     """File list with display-only substring filtering (case-insensitive, on name)."""
 
     def __init__(self, **kwargs: Any) -> None:

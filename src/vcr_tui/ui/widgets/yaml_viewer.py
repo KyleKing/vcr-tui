@@ -1,15 +1,15 @@
 # Copyright (c) 2026 Kyle King
 """Widget listing the selectable keys of the loaded YAML file."""
 
-from typing import Any, ClassVar
+from typing import Any
 
 from rich.text import Text
-from textual.binding import Binding
 from textual.message import Message
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
 
 from vcr_tui.preview.types import YAMLKey
+from vcr_tui.ui.widgets.vim_list import VimOptionList
 
 
 class KeySelected(Message):
@@ -21,13 +21,8 @@ class KeySelected(Message):
         super().__init__()
 
 
-class YAMLViewerWidget(OptionList):
+class YAMLViewerWidget(VimOptionList):
     """Key list with display-only substring filtering (case-insensitive, on path)."""
-
-    BINDINGS: ClassVar[list[Binding]] = [
-        Binding('j', 'cursor_down', 'Down', show=False),
-        Binding('k', 'cursor_up', 'Up', show=False),
-    ]
 
     def __init__(self, **kwargs: Any) -> None:
         """Set up the empty key list with no filter."""

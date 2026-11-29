@@ -2,15 +2,15 @@
 # SPDX-License-Identifier: MIT
 """Widget listing a cassette's recorded HTTP interactions, one row each."""
 
-from typing import Any, ClassVar
+from typing import Any
 
 from rich.text import Text
-from textual.binding import Binding
 from textual.message import Message
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
 
 from vcr_tui.preview.cassette import Interaction, format_row
+from vcr_tui.ui.widgets.vim_list import VimOptionList
 
 
 class InteractionSelected(Message):
@@ -22,13 +22,8 @@ class InteractionSelected(Message):
         super().__init__()
 
 
-class InteractionListWidget(OptionList):
+class InteractionListWidget(VimOptionList):
     """Interaction rows with display-only substring filtering (case-insensitive, on the row)."""
-
-    BINDINGS: ClassVar[list[Binding]] = [
-        Binding('j', 'cursor_down', 'Down', show=False),
-        Binding('k', 'cursor_up', 'Up', show=False),
-    ]
 
     def __init__(self, **kwargs: Any) -> None:
         """Set up the empty list with no filter."""

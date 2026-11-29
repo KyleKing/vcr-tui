@@ -6,7 +6,8 @@ import re
 import shutil
 from pathlib import Path
 
-from textual.widgets import Input
+import pytest
+from textual.widgets import Input, OptionList
 from textual.widgets._header import HeaderTitle
 
 from vcr_tui.app import VCRTUIApp
@@ -296,6 +297,31 @@ async def test_empty_and_no_match_states_say_what_to_do(tmp_path: Path) -> None:
         assert 'No recorded requests' in str(interaction_list.get_option_at_index(0).prompt)
         assert screen._current_file is None
         assert any('Rescanned: 0 files' in n.message for n in app._notifications)
+
+
+@pytest.mark.parametrize(
+    ('pane', 'keys'),
+    [('#file-list', ()), ('#interaction-list', ('tab',)), ('#yaml-viewer', ('v', 'tab'))],
+)
+async def test_vim_keys_move_every_list(tmp_path: Path, pane: str, keys: tuple[str, ...]) -> None:
+    directory = tmp_path / 'cassettes'
+    shutil.copytree(CASSETTES, directory)
+    shutil.copy(directory / 'example_api.yaml', directory / 'second.yaml')
+
+    app = VCRTUIApp(directory, get_default_config())
+    async with app.run_test() as pilot:
+        await _settled(pilot)
+        await pilot.press(*keys)
+        widget = pilot.app.screen.query_one(pane, OptionList)
+        assert widget.has_focus
+        last = widget.option_count - 1
+
+        positions = []
+        for key in ('G', 'g', 'j', 'k'):
+            await pilot.press(key)
+            await pilot.pause()
+            positions.append(widget.highlighted)
+        assert positions == [last, 0, 1, 0]
 
 
 async def test_bracketed_cassette_values_render_literally(tmp_path: Path) -> None:
