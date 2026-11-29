@@ -8,16 +8,12 @@ snapshotted data a test suite records.
 
 The calcipy_template was adopted (`.copier-answers.yml`, `./run` task runner,
 mkdocs docs, pre-commit, nox, commitizen, uv build backend with `src/` layout).
-Still open from that migration:
+Follow-ups from that migration:
 
 - ~~`docs/README.md` still carries the template's placeholder text~~ — done:
   rewritten to describe this project (uv install, real CLI/TUI examples).
 - ~~`pyproject.toml` carries both a `[tool.mypy]` config and the project's
-  `ty` type checker~~ — done: both stay. `AGENTS.md` requires mypy and
-  pyright, and CI gates on ty alone (see AGENTS.local.md for every check).
-- `./run main` fails at `types.ty` until calcipy resolves a `src/` layout
-  there, as its lint task already does. Delete the workaround in
-  AGENTS.local.md with that upgrade.
+  `ty` type checker~~ — done: both stay, alongside ty.
 - ~~Ruff currently uses this project's narrow `select` list~~ — done: the
   package adopted the calcipy `select = ['ALL']` standard (`076ac8a`,
   `976759e`).

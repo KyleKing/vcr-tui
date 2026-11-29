@@ -41,23 +41,17 @@ Checks (run via `uv run`):
     `uv run ruff check .` and `uv run ruff format --check .`
 - **ty** — type checking: `uv run ty check src tests`
 - **mypy** — type checking: `uv run mypy`
-- **pyright** — type checking: `uv run pyright` (not a dev dependency, so it
-    must already be on `PATH`)
+- **pyright** — type checking: `uv run pyright`
 - **pytest** — tests, asyncio auto mode: `uv run pytest`
 - **mdformat** — through the pre-commit hook, which carries the plugins:
     `prek run --all-files mdformat`
 
 All of these must pass locally.
-CI runs only `calcipy-lint lint.check`, pytest, and `ty check src`, so nothing
-in CI catches a mypy, pyright, format, or mdformat failure.
+CI runs ruff lint, pytest, mypy, pyright, and ty, so nothing in CI catches a
+format or mdformat failure.
 
-`./run main` stops at its ty step: calcipy 6.0.1 runs `ty check vcr_tui tests`,
-which assumes a flat layout.
-Until a calcipy release resolves `src/`, run the other steps with
-`./run lint.fix types.mypy types.pyright test.coverage cl.write doc.build`
-plus the ty command above.
-`cl.write` and `test.coverage` rewrite generated docs, so leave those changes
-out of unrelated commits.
+`./run main` rewrites generated docs (`cl.write` and the coverage table), so
+leave those changes out of unrelated commits.
 
 The environment is fixed while you work: there is no network, so `uv sync`,
 `uv add`, and `uv run --with` cannot fetch anything, and trying leaves the
