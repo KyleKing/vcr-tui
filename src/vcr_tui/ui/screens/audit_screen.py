@@ -9,7 +9,7 @@ from rich.console import Group, RenderableType
 from rich.table import Table
 from rich.text import Text
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Footer, Header, Static
@@ -87,7 +87,7 @@ def render_audit(report: AuditReport, root: Path) -> Group:
 class AuditScreen(Screen[None]):
     """Read-only report over every cassette the current channel discovers."""
 
-    BINDINGS: ClassVar[list[Binding]] = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding('escape', 'app.pop_screen', 'Back'),
         Binding('a', 'app.pop_screen', 'Back', show=False),
     ]

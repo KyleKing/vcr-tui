@@ -10,7 +10,7 @@ from rich.console import Group, RenderableType
 from rich.rule import Rule
 from rich.text import Text
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Footer, Header, Static
@@ -50,9 +50,7 @@ def render_diff_report(
             moved = f'  (was #{item.old.index})' if item.old.index != item.new.index else ''
             parts.append(Text(f'~ {_summary(item.new)}{moved}', style='bold yellow'))
             parts.extend(_change_lines(change) for change in item.changes)
-        parts.extend(
-            Text(f'+ {_summary(i)}  {i.status}', style='bold green') for i in diff.added
-        )
+        parts.extend(Text(f'+ {_summary(i)}  {i.status}', style='bold green') for i in diff.added)
         parts.extend(Text(f'- {_summary(i)}  {i.status}', style='bold red') for i in diff.removed)
     return Group(*parts)
 
@@ -79,7 +77,7 @@ def _relative(path: Path, root: Path) -> str:
 class DiffScreen(Screen[None]):
     """Read-only view of cassette changes against a git ref."""
 
-    BINDINGS: ClassVar[list[Binding]] = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding('escape', 'app.pop_screen', 'Back'),
         Binding('d', 'app.pop_screen', 'Back', show=False),
     ]

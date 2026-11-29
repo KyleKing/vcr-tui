@@ -7,7 +7,7 @@ from typing import ClassVar
 
 from textual import work
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
 from textual.message import Message
 from textual.screen import Screen
@@ -32,7 +32,7 @@ from vcr_tui.ui.widgets import (
     PreviewPanelWidget,
     YAMLViewerWidget,
 )
-from vcr_tui.ui.widgets.vim_list import VimOptionList
+from vcr_tui.ui.widgets.vim_list import VIM_BINDINGS
 
 MIN_CHANNELS_TO_CYCLE = 2
 
@@ -75,6 +75,34 @@ class DiffReady(Message):
         super().__init__()
 
 
+_KEY_BINDINGS = (
+    Binding('question_mark', 'help', 'Help', key_display='?'),
+    Binding('escape', 'back', 'Back', show=False, key_display='esc'),
+    Binding('q', 'quit', 'Quit'),
+    Binding('r', 'reload_files', 'Rescan'),
+    Binding('/', 'filter_panes', 'Filter'),
+    Binding('y', 'copy', 'Copy', show=False),
+    Binding('c', 'step_channel(1)', 'Channel'),
+    Binding(
+        'left_square_bracket',
+        'step_channel(-1)',
+        'Previous channel',
+        show=False,
+        key_display='[',
+    ),
+    Binding(
+        'right_square_bracket',
+        'step_channel(1)',
+        'Next channel',
+        show=False,
+        key_display=']',
+    ),
+    Binding('v', 'toggle_view', 'Requests/raw'),
+    Binding('a', 'audit', 'Audit'),
+    Binding('d', 'diff', 'Diff vs HEAD'),
+)
+
+
 # Textual dispatches on public on_*/action_* names, so each handler counts as a public method.
 class MainScreen(Screen[None]):  # noqa: PLR0904
     """Primary screen hosting the file, key, preview, and metadata panes."""
@@ -82,32 +110,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
     # NOTE: Screen already binds tab/shift+tab to app.focus_next/app.focus_previous;
     # do not override them with a bare 'focus_next' action — that action does not
     # exist on Screen and Tab silently stops moving focus.
-    BINDINGS: ClassVar[list[Binding]] = [
-        Binding('question_mark', 'help', 'Help', key_display='?'),
-        Binding('escape', 'back', 'Back', show=False, key_display='esc'),
-        Binding('q', 'quit', 'Quit'),
-        Binding('r', 'reload_files', 'Rescan'),
-        Binding('/', 'filter_panes', 'Filter'),
-        Binding('y', 'copy', 'Copy', show=False),
-        Binding('c', 'step_channel(1)', 'Channel'),
-        Binding(
-            'left_square_bracket',
-            'step_channel(-1)',
-            'Previous channel',
-            show=False,
-            key_display='[',
-        ),
-        Binding(
-            'right_square_bracket',
-            'step_channel(1)',
-            'Next channel',
-            show=False,
-            key_display=']',
-        ),
-        Binding('v', 'toggle_view', 'Requests/raw'),
-        Binding('a', 'audit', 'Audit'),
-        Binding('d', 'diff', 'Diff vs HEAD'),
-    ]
+    BINDINGS: ClassVar[list[BindingType]] = [*_KEY_BINDINGS]
 
     FILTER_INPUT_ID = 'filter-input'
     FILES_PANE = 'files'
@@ -264,7 +267,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
 
     def action_help(self) -> None:
         """Open the key list."""
-        self.app.push_screen(HelpScreen([*VimOptionList.BINDINGS, *self.BINDINGS]))
+        self.app.push_screen(HelpScreen([*VIM_BINDINGS, *_KEY_BINDINGS]))
 
     def action_back(self) -> None:
         """Clear a filter, else leave the content pane for the file list. Never quits."""

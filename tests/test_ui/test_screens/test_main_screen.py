@@ -14,7 +14,12 @@ from vcr_tui.app import VCRTUIApp
 from vcr_tui.config.defaults import get_default_config
 from vcr_tui.ui.screens.help_screen import HelpScreen
 from vcr_tui.ui.screens.main_screen import MainScreen
-from vcr_tui.ui.widgets import FileListWidget, PreviewPanelWidget, YAMLViewerWidget
+from vcr_tui.ui.widgets import (
+    FileListWidget,
+    MetadataBarWidget,
+    PreviewPanelWidget,
+    YAMLViewerWidget,
+)
 
 CASSETTES = Path(__file__).parent.parent.parent.parent / 'fixtures' / 'cassettes'
 
@@ -40,6 +45,7 @@ async def test_filter_narrows_list_and_escape_restores(tmp_path: Path) -> None:
 
         await pilot.press('/')
         await pilot.pause()
+        assert screen.focused is not None
         assert screen.focused.id == screen.FILTER_INPUT_ID
 
         await pilot.press(*'example')
@@ -76,7 +82,8 @@ async def test_escape_backs_out_one_layer_at_a_time_without_quitting(tmp_path: P
         for close_key in ('?', 'escape', 'q'):
             await pilot.press('?')
             await pilot.pause()
-            assert isinstance(pilot.app.screen, HelpScreen)
+            overlay = pilot.app.screen
+            assert isinstance(overlay, HelpScreen)
             await pilot.press(close_key)
             await pilot.pause()
             assert pilot.app.screen is screen
@@ -117,6 +124,7 @@ async def test_filter_with_viewer_focused_targets_keys(tmp_path: Path) -> None:
 
         await pilot.press('/')
         await pilot.pause()
+        assert screen.focused is not None
         assert screen.focused.id == screen.FILTER_INPUT_ID
         assert screen.filter_target == MainScreen.KEYS_PANE
 
@@ -273,9 +281,10 @@ async def test_unreadable_cassettes_show_the_error_and_stay_listed(tmp_path: Pat
             'example_api.yaml',
             'z_binary.yaml',
         ]
-        assert re.search(r'a_malformed\.yaml:\d+:\d+: ', panel.content.plain)
-        assert yaml_viewer._keys == []
-        assert not screen.showing_interactions
+        assert re.search(r'a_malformed\.yaml:\d+:\d+: ', str(panel.content))
+        assert len(yaml_viewer._keys) == 0
+        shown_when_malformed = screen.showing_interactions
+        assert not shown_when_malformed
 
         await pilot.press('down')
         await pilot.pause()
@@ -284,7 +293,7 @@ async def test_unreadable_cassettes_show_the_error_and_stay_listed(tmp_path: Pat
 
         await pilot.press('down')
         await pilot.pause()
-        assert 'z_binary.yaml: not valid UTF-8' in panel.content.plain
+        assert 'z_binary.yaml: not valid UTF-8' in str(panel.content)
         assert pilot.app.is_running
 
 
@@ -297,7 +306,7 @@ async def test_empty_and_no_match_states_say_what_to_do(tmp_path: Path) -> None:
         screen = pilot.app.screen
         assert isinstance(screen, MainScreen)
         file_list = screen.query_one('#file-list', FileListWidget)
-        interaction_list = screen.query_one('#interaction-list')
+        interaction_list = screen.query_one('#interaction-list', OptionList)
         await _settled(pilot)
 
         await pilot.press('/', *'zzz')
@@ -361,5 +370,6 @@ async def test_bracketed_cassette_values_render_literally(tmp_path: Path) -> Non
         await pilot.press('tab', 'down')
         await pilot.pause()
         screen = pilot.app.screen
-        assert 'http://x/[/b]?q=[red]' in screen.query_one('#metadata-bar').content
+        metadata = screen.query_one('#metadata-bar', MetadataBarWidget)
+        assert 'http://x/[/b]?q=[red]' in str(metadata.content)
         assert pilot.app.is_running

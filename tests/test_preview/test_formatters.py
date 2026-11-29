@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from vcr_tui.preview.formatters import format_content
+from vcr_tui.preview.formatters import JsonLike, format_content
 from vcr_tui.preview.yaml_parser import get_value_at_path
 
 EMBEDDED_JSON = '{"id": 1, "name": "John Doe", "email": "john@example.com", "role": "admin"}'
@@ -80,7 +80,7 @@ class TestFormatYaml:
         assert "null_string: 'null'" in result
 
     def test_input_is_not_mutated(self):
-        data = {'body': EMBEDDED_JSON}
+        data: dict[str, JsonLike] = {'body': EMBEDDED_JSON}
         format_content(data, 'yaml')
         assert data['body'] == EMBEDDED_JSON
 

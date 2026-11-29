@@ -7,7 +7,7 @@ from typing import ClassVar
 
 from rich.table import Table
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Static
@@ -16,7 +16,7 @@ from textual.widgets import Static
 class HelpScreen(ModalScreen[None]):
     """Key list that fits an 80x24 terminal and closes with ?, escape, or q."""
 
-    BINDINGS: ClassVar[list[Binding]] = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding('escape,question_mark,q', 'dismiss', 'Close'),
     ]
 

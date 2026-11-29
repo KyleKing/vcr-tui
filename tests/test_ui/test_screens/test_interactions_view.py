@@ -31,7 +31,7 @@ def _cassette_app(tmp_path: Path) -> VCRTUIApp:
     return VCRTUIApp(directory, get_default_config())
 
 
-async def _loaded(pilot: Pilot) -> MainScreen:
+async def _loaded(pilot: Pilot[None]) -> MainScreen:
     await pilot.app.workers.wait_for_complete()
     await pilot.pause()
     screen = pilot.app.screen
@@ -122,7 +122,8 @@ async def test_toggle_switches_to_raw_keys_and_back(tmp_path: Path) -> None:
 
         await pilot.press('tab', 'v')
         await pilot.pause()
-        assert not screen.showing_interactions
+        shown_after_toggle = screen.showing_interactions
+        assert not shown_after_toggle
         assert yaml_viewer.display
         assert not interaction_list.display
         assert screen.focused is yaml_viewer

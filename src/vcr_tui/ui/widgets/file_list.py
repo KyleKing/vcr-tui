@@ -51,8 +51,7 @@ class FileListWidget(VimOptionList):
         self._filter = text or None
         highlighted_id = None
         if self.highlighted is not None:
-            option = self.get_option_at_index(self.highlighted)
-            highlighted_id = option.id if option else None
+            highlighted_id = self.get_option_at_index(self.highlighted).id
         self._apply_filter()
         if highlighted_id is not None:
             for index, file_path in enumerate(self._visible_files()):

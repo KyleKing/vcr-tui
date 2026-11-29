@@ -11,7 +11,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 from vcr_tui.preview.cassette import Body, HttpMessage, Interaction, human_size
 
@@ -20,26 +20,30 @@ SEVERITY_RANK: dict[str, int] = {'info': 0, 'warning': 1, 'error': 2}
 DEFAULT_MAX_BODY_BYTES = 100 * 1024
 _SERVER_ERROR = 500
 
-_SENSITIVE_HEADERS = frozenset({
-    'authorization',
-    'proxy-authorization',
-    'cookie',
-    'x-api-key',
-    'api-key',
-    'x-auth-token',
-    'x-access-token',
-})
+_SENSITIVE_HEADERS = frozenset(
+    {
+        'authorization',
+        'proxy-authorization',
+        'cookie',
+        'x-api-key',
+        'api-key',
+        'x-auth-token',
+        'x-access-token',
+    }
+)
 _SENSITIVE_HEADER_WORDS = ('token', 'secret', 'api-key', 'apikey', 'password')
-_SENSITIVE_QUERY = frozenset({
-    'access_token',
-    'api_key',
-    'apikey',
-    'auth',
-    'client_secret',
-    'password',
-    'secret',
-    'token',
-})
+_SENSITIVE_QUERY = frozenset(
+    {
+        'access_token',
+        'api_key',
+        'apikey',
+        'auth',
+        'client_secret',
+        'password',
+        'secret',
+        'token',
+    }
+)
 _SENSITIVE_FIELDS = (
     r'password|passwd|client_secret|access_token|refresh_token|api_key|apikey|secret'
 )
@@ -134,10 +138,10 @@ class AuditReport:
     endpoints: list[EndpointStats]
     findings: list[Finding]
 
-    def counts(self) -> dict[str, int]:
+    def counts(self) -> dict[Severity, int]:
         """Number of findings per severity, every severity present."""
         tally = Counter(f.severity for f in self.findings)
-        return {severity: tally.get(severity, 0) for severity in ('error', 'warning', 'info')}
+        return {severity: tally.get(severity, 0) for severity in get_args(Severity)}
 
     def failed(self, threshold: str) -> bool:
         """Whether any finding is at or above the severity threshold ('never' never fails)."""
@@ -398,18 +402,22 @@ def _body_secret_findings(side: str, message: HttpMessage) -> list[tuple[Severit
     if body.kind in {'empty', 'binary'}:
         return []
     found: list[tuple[Severity, str, str]] = []
-    fields = sorted({
-        match.group(1)
-        for pattern in _FIELD_PATTERNS
-        for match in pattern.finditer(body.text)
-        if not is_redacted(match.group(2))
-    })
+    fields = sorted(
+        {
+            match.group(1)
+            for pattern in _FIELD_PATTERNS
+            for match in pattern.finditer(body.text)
+            if not is_redacted(match.group(2))
+        }
+    )
     if fields:
-        found.append((
-            'error',
-            'secret-field',
-            f'{side} body has unredacted {", ".join(fields)}',
-        ))
+        found.append(
+            (
+                'error',
+                'secret-field',
+                f'{side} body has unredacted {", ".join(fields)}',
+            )
+        )
     for label, pattern in _TOKEN_PATTERNS:
         if pattern.search(body.text):
             found.append(('error', 'secret-token', f'{side} body contains a {label}'))
@@ -451,8 +459,7 @@ def render_report(report: AuditReport, root: Path) -> str:
     if not report.findings:
         lines.append('  none')
     lines.extend(
-        f'  {f.severity:<7}  {f.code:<14}  {f.location(root)}  {f.message}'
-        for f in report.findings
+        f'  {f.severity:<7}  {f.code:<14}  {f.location(root)}  {f.message}' for f in report.findings
     )
     return '\n'.join(lines)
 

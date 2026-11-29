@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from rich.syntax import Syntax
+from rich.syntax import PygmentsSyntaxTheme, Syntax
 
 from vcr_tui.config.defaults import get_default_config
 from vcr_tui.preview import PreviewEngine
@@ -146,13 +146,14 @@ async def test_preview_panel_widget_renders_syntax_highlighted_content() -> None
         app.theme = 'textual-light'
         await pilot.pause()
         assert isinstance(widget.content, Syntax)
-        assert (
-            widget.content._theme._pygments_style_class is not content._theme._pygments_style_class
-        )
+        light_theme, dark_theme = widget.content._theme, content._theme
+        assert isinstance(light_theme, PygmentsSyntaxTheme)
+        assert isinstance(dark_theme, PygmentsSyntaxTheme)
+        assert light_theme._pygments_style_class is not dark_theme._pygments_style_class
         assert widget.content.code == result.content
 
         widget.clear_preview()
-        assert widget.content == ''
+        assert str(widget.content) == ''
 
 
 def test_metadata_bar_widget(snap_compare: Any) -> None:
