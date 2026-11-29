@@ -14,11 +14,13 @@ from vcr_tui.preview.audit import (
     audit,
     find_test,
     is_redacted,
+    mask_interaction,
+    mask_text,
     render_report,
     report_to_dict,
     template_path,
 )
-from vcr_tui.preview.cassette import parse_cassette
+from vcr_tui.preview.cassette import parse_cassette, render_text
 from vcr_tui.preview.engine import PreviewEngine
 
 ROOT = Path('/suite')
@@ -311,3 +313,43 @@ class TestEngineLoadCassettes:
         assert [c.path.name for c in cassettes] == ['example_api.yaml']
         assert len(cassettes[0].interactions) == 2
         assert [p.name for p, _reason in unreadable] == ['broken.yaml']
+
+
+@pytest.mark.parametrize(
+    ('text', 'key_path'),
+    [
+        ('Authorization: Bearer hunter2hunter2', ''),
+        ('Authorization:\n- Token hunter2\nAccept: x', ''),
+        ('{\n  "Set-Cookie": [\n    "sid=hunter2"\n  ],\n  "a": 1\n}', ''),
+        ('{"password": "hunter2"}', ''),
+        ('uri: https://x.test/a?page=1&token=hunter2', ''),
+        ('sid=hunter2', 'interactions[0].request.headers.Cookie[0]'),
+    ],
+)
+def test_mask_text_removes_secrets(text: str, key_path: str) -> None:
+    assert 'hunter2' not in mask_text(text, key_path)
+
+
+def test_mask_interaction_keeps_ordinary_values() -> None:
+    interaction = parse_cassette({
+        'interactions': [
+            {
+                'request': {
+                    'method': 'GET',
+                    'uri': 'https://me:hunter2@x.test/a?page=1&api_key=hunter2',
+                    'headers': {'Authorization': ['Basic hunter2'], 'Accept': ['text/plain']},
+                    'body': 'password=hunter2',
+                },
+                'response': {
+                    'status': {'code': 200},
+                    'headers': {'Set-Cookie': ['sid=hunter2']},
+                    'body': {'string': '{"access_token": "hunter2", "name": "jane"}'},
+                },
+            },
+        ],
+    })[0]
+
+    text = render_text(mask_interaction(interaction))
+
+    assert 'hunter2' not in text
+    assert all(kept in text for kept in ('page=1', 'Accept: text/plain', 'jane'))

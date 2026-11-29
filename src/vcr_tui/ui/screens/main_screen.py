@@ -192,7 +192,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         focused_id = self.focused.id if self.focused is not None else None
         if focused_id in {'interaction-list', 'yaml-viewer'} and text is not None:
             self.app.copy_to_clipboard(text)
-            self.notify('Copied the preview')
+            self.notify('Copied the preview with secrets masked')
         elif self._current_file is not None:
             self.app.copy_to_clipboard(str(self._current_file))
             self.notify(f'Copied the path of {self._current_file.name}', markup=False)
@@ -415,7 +415,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
             metadata_bar.clear_metadata()
             return
 
-        preview_panel.set_preview(result)
+        preview_panel.set_preview(result, event.key.path)
         metadata_bar.set_metadata(result.metadata)
 
     def on_interaction_selected(self, event: InteractionSelected) -> None:

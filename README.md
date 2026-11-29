@@ -65,6 +65,10 @@ clears a filter or returns from the request or key list to the file list, and it
 closes the audit and diff screens. It never quits: `q` on the main screen does.
 `?` lists the keys.
 
+Copied preview text has likely secrets (credential headers, cookies, token fields
+and query parameters) shown as `[masked]`. Matching is by name and pattern, so
+check what you paste.
+
 Or use the CLI subcommands for quick inspection without the TUI:
 
 ```sh
