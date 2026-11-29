@@ -39,19 +39,19 @@ def has_public_code(line: str) -> bool:
 
 _config = tomllib.loads((_PROJECT_ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
 _pkg_name = _config['project']['name']
-src = _PROJECT_ROOT / _pkg_name
+_SRC_ROOT = _PROJECT_ROOT / 'src'
 
 if _REFERENCE_DIR.exists():
     shutil.rmtree(_REFERENCE_DIR)
 
-for path in sorted(src.rglob('*.py')):
+for path in sorted((_SRC_ROOT / _pkg_name).rglob('*.py')):
     for line in path.read_text().split('\n'):
         if has_public_code(line):
             break
     else:
         continue  # Do not include the file in generated documentation
 
-    rel_path = path.relative_to(_PROJECT_ROOT)
+    rel_path = path.relative_to(_SRC_ROOT)
     module_path = rel_path.with_suffix('')
     doc_path = rel_path.with_suffix('.md')
 
