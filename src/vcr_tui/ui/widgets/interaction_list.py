@@ -4,6 +4,7 @@
 
 from typing import Any, ClassVar
 
+from rich.text import Text
 from textual.binding import Binding
 from textual.message import Message
 from textual.widgets import OptionList
@@ -67,8 +68,17 @@ class InteractionListWidget(OptionList):
 
     def _apply_filter(self) -> None:
         self.clear_options()
-        for interaction in self._visible_interactions():
-            self.add_option(Option(format_row(interaction), id=str(interaction.index)))
+        visible = self._visible_interactions()
+        self.set_class(not visible, '-empty')
+        if not visible:
+            self.add_option(Option(Text(self._placeholder()), disabled=True))
+        for interaction in visible:
+            self.add_option(Option(Text(format_row(interaction)), id=str(interaction.index)))
+
+    def _placeholder(self) -> str:
+        if self._interactions and self._filter:
+            return f"No requests match '{self._filter}'. Press esc to clear the filter."
+        return 'No recorded requests in this cassette.'
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         """Post InteractionSelected when a row is chosen."""

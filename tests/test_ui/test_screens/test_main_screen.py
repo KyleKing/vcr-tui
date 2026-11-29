@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Filter binding narrows the file list and escape restores it."""
 
+import re
 import shutil
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from textual.widgets._header import HeaderTitle
 from vcr_tui.app import VCRTUIApp
 from vcr_tui.config.defaults import get_default_config
 from vcr_tui.ui.screens.main_screen import MainScreen
-from vcr_tui.ui.widgets import FileListWidget, YAMLViewerWidget
+from vcr_tui.ui.widgets import FileListWidget, PreviewPanelWidget, YAMLViewerWidget
 
 CASSETTES = Path(__file__).parent.parent.parent.parent / 'fixtures' / 'cassettes'
 
@@ -122,9 +123,9 @@ async def test_filter_with_viewer_focused_targets_keys(tmp_path: Path) -> None:
         await pilot.pause()
         assert [k.path for k in yaml_viewer._visible_keys()] == all_keys
         assert screen.focused is yaml_viewer
-        assert (
-            'Filter YAML keys' in screen.query_one(f'#{screen.FILTER_INPUT_ID}', Input).placeholder
-        )
+        filter_input = screen.query_one(f'#{screen.FILTER_INPUT_ID}', Input)
+        assert 'files' in filter_input.placeholder
+        assert filter_input.border_title == 'Filter: files'
 
 
 async def test_reload_picks_up_new_files(tmp_path: Path) -> None:
@@ -219,3 +220,99 @@ async def test_cycle_channel_switches_discovery(tmp_path: Path) -> None:
         names = [p.name for p in file_list._files]
         assert file_list.highlighted == names.index('example_api.yaml')
         assert standalone.name not in [p.name for p in file_list._files]
+
+
+MALFORMED = 'interactions:\n- request:\n    uri: [oops\n  bad: : x\n'
+
+
+async def _settled(pilot) -> None:
+    await pilot.app.workers.wait_for_complete()
+    await pilot.pause()
+
+
+async def test_unreadable_cassettes_show_the_error_and_stay_listed(tmp_path: Path) -> None:
+    """A malformed first file and a non-UTF-8 later one never kill the app."""
+    directory = tmp_path / 'cassettes'
+    shutil.copytree(CASSETTES, directory)
+    (directory / 'a_malformed.yaml').write_text(MALFORMED, encoding='utf-8')
+    (directory / 'z_binary.yaml').write_bytes(b'key: \xff\xfe\n')
+
+    app = VCRTUIApp(directory, get_default_config())
+    async with app.run_test() as pilot:
+        screen = pilot.app.screen
+        assert isinstance(screen, MainScreen)
+        file_list = screen.query_one('#file-list', FileListWidget)
+        yaml_viewer = screen.query_one('#yaml-viewer', YAMLViewerWidget)
+        panel = screen.query_one('#preview-panel', PreviewPanelWidget)
+        await _settled(pilot)
+
+        assert [p.name for p in file_list._files] == [
+            'a_malformed.yaml',
+            'example_api.yaml',
+            'z_binary.yaml',
+        ]
+        assert re.search(r'a_malformed\.yaml:\d+:\d+: ', panel.content.plain)
+        assert yaml_viewer._keys == []
+        assert not screen.showing_interactions
+
+        await pilot.press('down')
+        await pilot.pause()
+        assert yaml_viewer._keys
+        assert screen.showing_interactions
+
+        await pilot.press('down')
+        await pilot.pause()
+        assert 'z_binary.yaml: not valid UTF-8' in panel.content.plain
+        assert pilot.app.is_running
+
+
+async def test_empty_and_no_match_states_say_what_to_do(tmp_path: Path) -> None:
+    directory = tmp_path / 'cassettes'
+    shutil.copytree(CASSETTES, directory)
+
+    app = VCRTUIApp(directory, get_default_config())
+    async with app.run_test() as pilot:
+        screen = pilot.app.screen
+        assert isinstance(screen, MainScreen)
+        file_list = screen.query_one('#file-list', FileListWidget)
+        interaction_list = screen.query_one('#interaction-list')
+        await _settled(pilot)
+
+        await pilot.press('/', *'zzz')
+        await pilot.pause()
+        assert "No files match 'zzz'" in str(file_list.get_option_at_index(0).prompt)
+        await pilot.press('escape')
+
+        await pilot.press('tab', '/', *'zzz')
+        await pilot.pause()
+        assert "No requests match 'zzz'" in str(interaction_list.get_option_at_index(0).prompt)
+        await pilot.press('escape')
+
+        shutil.rmtree(directory)
+        await pilot.press('r')
+        await _settled(pilot)
+        assert file_list._files == []
+        assert 'r to rescan' in str(file_list.get_option_at_index(0).prompt)
+        assert 'No recorded requests' in str(interaction_list.get_option_at_index(0).prompt)
+        assert screen._current_file is None
+        assert any('Rescanned: 0 files' in n.message for n in app._notifications)
+
+
+async def test_bracketed_cassette_values_render_literally(tmp_path: Path) -> None:
+    directory = tmp_path / 'cassettes'
+    directory.mkdir()
+    (directory / 'brackets.yaml').write_text(
+        'interactions:\n- request:\n    uri: "http://x/[/b]?q=[red]"\n    method: GET\n'
+        '  response:\n    body:\n      string: "[/oops]"\n    status:\n      code: 200\n'
+        '      message: OK\n',
+        encoding='utf-8',
+    )
+
+    app = VCRTUIApp(directory, get_default_config())
+    async with app.run_test() as pilot:
+        await _settled(pilot)
+        await pilot.press('tab', 'down')
+        await pilot.pause()
+        screen = pilot.app.screen
+        assert 'http://x/[/b]?q=[red]' in screen.query_one('#metadata-bar').content
+        assert pilot.app.is_running

@@ -54,7 +54,9 @@ status, response size, URL). Highlighting one shows its request and response
 headers and decoded bodies: JSON pretty-printed, gzip/deflate and `!!binary`
 bodies decoded, form data split into pairs. `v` toggles the raw YAML key tree,
 `/` filters whichever list has focus, `a` opens the suite audit, `d` shows what
-changed since `HEAD`, `c` cycles channels, and `r` rescans.
+changed since `HEAD`, `c` cycles channels, and `r` rescans. A cassette that does
+not parse stays in the list, and the preview pane shows the file, line, and
+column of the error.
 
 Or use the CLI subcommands for quick inspection without the TUI:
 

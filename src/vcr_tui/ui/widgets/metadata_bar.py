@@ -10,6 +10,11 @@ from textual.widgets import Static
 class MetadataBarWidget(Static):
     """Static bar rendering the preview metadata key/value pairs."""
 
+    def __init__(self, **kwargs: Any) -> None:
+        """Disable markup so cassette values such as ``[/x]`` render literally."""
+        kwargs.setdefault('markup', False)
+        super().__init__(**kwargs)
+
     def set_metadata(self, metadata: dict[str, Any]) -> None:
         """Render the metadata pairs, or blank when there are none."""
         if metadata:

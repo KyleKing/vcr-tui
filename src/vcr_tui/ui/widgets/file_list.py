@@ -4,6 +4,7 @@
 from pathlib import Path
 from typing import Any
 
+from rich.text import Text
 from textual.message import Message
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
@@ -26,15 +27,21 @@ class FileListWidget(OptionList):
         super().__init__(**kwargs)
         self._files: list[Path] = []
         self._filter: str | None = None
+        self._root: Path | None = None
+        self._empty_message = ''
 
     @property
     def filter(self) -> str | None:
         """The active filter, or None when unfiltered."""
         return self._filter
 
-    def set_files(self, files: list[Path]) -> None:
-        """Replace the full set of files and reapply the filter."""
+    def set_files(
+        self, files: list[Path], root: Path | None = None, empty_message: str = ''
+    ) -> None:
+        """Replace the full set of files, shown relative to root, and reapply the filter."""
         self._files = files
+        self._root = root
+        self._empty_message = empty_message
         self._apply_filter()
 
     def set_filter(self, text: str | None) -> None:
@@ -59,8 +66,24 @@ class FileListWidget(OptionList):
 
     def _apply_filter(self) -> None:
         self.clear_options()
-        for file_path in self._visible_files():
-            self.add_option(Option(file_path.name, id=str(file_path)))
+        visible = self._visible_files()
+        self.set_class(not visible, '-empty')
+        if not visible:
+            self.add_option(Option(Text(self._placeholder()), disabled=True))
+        for file_path in visible:
+            self.add_option(Option(self._label(file_path), id=str(file_path)))
+
+    def _placeholder(self) -> str:
+        if self._files and self._filter:
+            return f"No files match '{self._filter}'. Press esc to clear the filter."
+        return self._empty_message
+
+    def _label(self, file_path: Path) -> Text:
+        label = Text(file_path.name)
+        parent = file_path.parent
+        if self._root is not None and parent != self._root:
+            label.append(f'  {parent.relative_to(self._root)}', style='dim')
+        return label
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         """Post FileSelected when a file is chosen."""

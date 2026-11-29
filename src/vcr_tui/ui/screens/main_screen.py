@@ -18,6 +18,7 @@ from vcr_tui.preview import Interaction, PreviewEngine
 from vcr_tui.preview.audit import AuditReport, audit
 from vcr_tui.preview.diff import CassetteDiff
 from vcr_tui.preview.git_source import GitError
+from vcr_tui.preview.yaml_parser import LoadError
 from vcr_tui.ui.screens.audit_screen import AuditScreen
 from vcr_tui.ui.screens.diff_screen import DiffScreen
 from vcr_tui.ui.widgets import (
@@ -37,9 +38,13 @@ MIN_CHANNELS_TO_CYCLE = 2
 class FilesDiscovered(Message):
     """Posted when the background file scan finishes."""
 
-    def __init__(self, files: list[Path]) -> None:
-        """Carry the discovered files."""
+    def __init__(
+        self, files: list[Path], error: str | None = None, *, rescan: bool = False
+    ) -> None:
+        """Carry the discovered files, the scan error if any, and whether the user asked."""
         self.files = files
+        self.error = error
+        self.rescan = rescan
         super().__init__()
 
 
@@ -133,13 +138,22 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
     def on_mount(self) -> None:
         """Title the screen, start the scan, and focus the file list."""
         self._update_header_title()
+        for pane_id, title in (
+            ('file-list', 'Files'),
+            ('interaction-list', 'Requests'),
+            ('yaml-viewer', 'Keys'),
+            ('preview-panel', 'Preview'),
+            ('metadata-bar', 'Metadata'),
+        ):
+            self.query_one(f'#{pane_id}').border_title = title
+        self._aim_filter(self.FILES_PANE)
         self._sync_view()
         self._discover_files()
         self.query_one('#file-list').focus()
 
     def action_reload_files(self) -> None:
         """Rescan the directory for files."""
-        self._discover_files()
+        self._discover_files(rescan=True)
 
     def action_cycle_channel(self) -> None:
         """Switch to the next enabled channel and rediscover files."""
@@ -172,8 +186,13 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         """Switch between a cassette's interaction list and its raw YAML keys."""
         self._raw_view = not self._raw_view
         self._sync_view()
-        self.query_one('#preview-panel', PreviewPanelWidget).clear_preview()
+        self._show_select_hint()
         self.query_one('#metadata-bar', MetadataBarWidget).clear_metadata()
+
+    def _show_select_hint(self) -> None:
+        self.query_one('#preview-panel', PreviewPanelWidget).show_hint(
+            'Select a row (enter, or tab to the list) to preview it.'
+        )
 
     def _sync_view(self) -> None:
         """Show whichever of the interaction list and key tree applies, keeping focus visible."""
@@ -189,14 +208,18 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         """Focus the filter input, aimed at whichever pane currently has focus."""
         focused_id = self.focused.id if self.focused is not None else None
         targets = {'yaml-viewer': self.KEYS_PANE, 'interaction-list': self.INTERACTIONS_PANE}
-        self._filter_target = targets.get(focused_id or '', self.FILES_PANE)
-        placeholders = {
-            self.KEYS_PANE: 'Filter YAML keys…',
-            self.INTERACTIONS_PANE: 'Filter requests…',
-        }
+        self._aim_filter(targets.get(focused_id or '', self.FILES_PANE))
         filter_input = self.query_one(f'#{self.FILTER_INPUT_ID}', Input)
-        filter_input.placeholder = placeholders.get(self._filter_target, 'Filter files…')
+        with filter_input.prevent(Input.Changed):
+            filter_input.value = self._filtered_pane().filter or ''
         filter_input.focus()
+
+    def _aim_filter(self, target: str) -> None:
+        self._filter_target = target
+        noun = {self.KEYS_PANE: 'keys', self.INTERACTIONS_PANE: 'requests'}.get(target, 'files')
+        filter_input = self.query_one(f'#{self.FILTER_INPUT_ID}', Input)
+        filter_input.placeholder = f'Filter {noun}…'
+        filter_input.border_title = f'Filter: {noun}'
 
     def on_input_changed(self, event: Input.Changed) -> None:
         """Forward filter input changes to the targeted pane."""
@@ -234,11 +257,30 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         filter_input.value = ''
         self._set_filter(None)
         self._filtered_pane().focus()
+        self._aim_filter(self.FILES_PANE)
 
     @work(thread=True, exclusive=True)
-    def _discover_files(self) -> None:
-        files = self.engine.discover_files(self.directory, self.channel)
-        self.post_message(FilesDiscovered(files))
+    def _discover_files(self, *, rescan: bool = False) -> None:
+        try:
+            files = self.engine.discover_files(self.directory, self.channel)
+        except OSError as exc:
+            self.post_message(FilesDiscovered([], f'{self.directory}: {exc.strerror or exc}'))
+            return
+        self.post_message(FilesDiscovered(files, rescan=rescan))
+
+    def _empty_files_message(self, error: str | None) -> str:
+        if error:
+            return f'Cannot scan {error}. Press r to rescan.'
+        name = self._resolved_channel_name()
+        if name is None:
+            return 'No channel is configured. Add one to vcr-tui.toml.'
+        enabled = sum(ch.enabled for ch in self.config.channels)
+        hint = (
+            ' Press c for the next channel, or r to rescan.'
+            if enabled > 1
+            else ' Press r to rescan.'
+        )
+        return f"No files match channel '{name}'.{hint}"
 
     def action_audit(self) -> None:
         """Audit every cassette the current channel discovers, off the UI thread."""
@@ -286,12 +328,18 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         """Populate the file list once the scan finishes."""
         files = event.files
         file_list = self.query_one('#file-list', FileListWidget)
-        file_list.set_files(files)
+        file_list.set_files(files, self.directory, self._empty_files_message(event.error))
+        if event.rescan:
+            self.notify(event.error or f'Rescanned: {len(files)} files')
 
         if not files:
             self._current_file = None
             self._interactions = None
+            self.query_one('#yaml-viewer', YAMLViewerWidget).set_keys([], 'No file selected.')
+            self.query_one('#interaction-list', InteractionListWidget).set_interactions([])
             self._sync_view()
+            self.query_one('#preview-panel', PreviewPanelWidget).show_hint('No file to preview.')
+            self.query_one('#metadata-bar', MetadataBarWidget).clear_metadata()
             return
 
         current = self._current_file
@@ -301,11 +349,15 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         self._load_keys(selected)
 
     def _load_keys(self, file_path: Path) -> None:
-        keys = self.engine.get_keys(file_path)
         yaml_viewer = self.query_one('#yaml-viewer', YAMLViewerWidget)
-        yaml_viewer.set_keys(keys)
-
-        self._interactions = self.engine.get_interactions(file_path)
+        try:
+            yaml_viewer.set_keys(self.engine.get_keys(file_path))
+            self._interactions = self.engine.get_interactions(file_path)
+        except LoadError as exc:
+            yaml_viewer.set_keys([], 'No keys: the file did not load.')
+            self._interactions = None
+            self.query_one('#preview-panel', PreviewPanelWidget).show_error(str(exc))
+            self.query_one('#metadata-bar', MetadataBarWidget).clear_metadata()
         interaction_list = self.query_one('#interaction-list', InteractionListWidget)
         interaction_list.set_interactions(self._interactions or [])
         self._sync_view()
@@ -313,26 +365,23 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
     def on_file_selected(self, event: FileSelected) -> None:
         """Load the selected file's keys and clear the old preview."""
         self._current_file = event.file_path
+        self._show_select_hint()
+        self.query_one('#metadata-bar', MetadataBarWidget).clear_metadata()
         self._load_keys(event.file_path)
-
-        preview_panel = self.query_one('#preview-panel', PreviewPanelWidget)
-        metadata_bar = self.query_one('#metadata-bar', MetadataBarWidget)
-        preview_panel.clear_preview()
-        metadata_bar.clear_metadata()
 
     def on_key_selected(self, event: KeySelected) -> None:
         """Preview the selected key into the preview and metadata panes."""
         if not self._current_file:
             return
 
-        result = self.engine.preview_key(
-            self._current_file,
-            event.key.path,
-            self.channel,
-        )
-
         preview_panel = self.query_one('#preview-panel', PreviewPanelWidget)
         metadata_bar = self.query_one('#metadata-bar', MetadataBarWidget)
+        try:
+            result = self.engine.preview_key(self._current_file, event.key.path, self.channel)
+        except LoadError as exc:
+            preview_panel.show_error(str(exc))
+            metadata_bar.clear_metadata()
+            return
 
         preview_panel.set_preview(result)
         metadata_bar.set_metadata(result.metadata)

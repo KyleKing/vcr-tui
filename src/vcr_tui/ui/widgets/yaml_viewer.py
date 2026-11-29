@@ -3,6 +3,7 @@
 
 from typing import Any, ClassVar
 
+from rich.text import Text
 from textual.binding import Binding
 from textual.message import Message
 from textual.widgets import OptionList
@@ -33,15 +34,17 @@ class YAMLViewerWidget(OptionList):
         super().__init__(**kwargs)
         self._keys: list[YAMLKey] = []
         self._filter: str | None = None
+        self._empty_message = ''
 
     @property
     def filter(self) -> str | None:
         """The active filter, or None when unfiltered."""
         return self._filter
 
-    def set_keys(self, keys: list[YAMLKey]) -> None:
+    def set_keys(self, keys: list[YAMLKey], empty_message: str = 'No keys in this file.') -> None:
         """Replace the full key list and reapply the filter."""
         self._keys = keys
+        self._empty_message = empty_message
         self._apply_filter()
 
     def set_filter(self, text: str | None) -> None:
@@ -66,10 +69,18 @@ class YAMLViewerWidget(OptionList):
 
     def _apply_filter(self) -> None:
         self.clear_options()
-        for key in self._visible_keys():
-            indent = '  ' * key.depth
-            display = f'{indent}{key.display}'
-            self.add_option(Option(display, id=key.path))
+        visible = self._visible_keys()
+        self.set_class(not visible, '-empty')
+        if not visible:
+            self.add_option(Option(Text(self._placeholder()), disabled=True))
+        for key in visible:
+            display = key.path if self._filter else f'{"  " * key.depth}{key.display}'
+            self.add_option(Option(Text(display), id=key.path))
+
+    def _placeholder(self) -> str:
+        if self._keys and self._filter:
+            return f"No keys match '{self._filter}'. Press esc to clear the filter."
+        return self._empty_message
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         """Post KeySelected when a key is chosen."""

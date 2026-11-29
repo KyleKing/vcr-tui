@@ -2,6 +2,16 @@ Screen {
     background: $surface;
 }
 
+#file-list, #yaml-viewer, #interaction-list {
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+}
+
+#file-list.-empty, #yaml-viewer.-empty, #interaction-list.-empty {
+    text-wrap: wrap;
+    text-overflow: fold;
+}
+
 #main-container {
     height: 1fr;
 }
@@ -18,7 +28,7 @@ Screen {
 }
 
 #file-list:focus {
-    border: solid $primary;
+    border: heavy $primary;
 }
 
 #filter-input {
@@ -28,7 +38,7 @@ Screen {
 }
 
 #filter-input:focus {
-    border: solid $primary;
+    border: heavy $primary;
 }
 
 #content-container {
@@ -36,13 +46,13 @@ Screen {
 }
 
 #yaml-viewer, #interaction-list {
-    height: 1fr;
+    height: 3fr;
     border: solid $secondary-background;
     background: $surface;
 }
 
 #yaml-viewer:focus, #interaction-list:focus {
-    border: solid $secondary;
+    border: heavy $secondary;
 }
 
 #preview-panel {
@@ -54,11 +64,11 @@ Screen {
 }
 
 #metadata-bar {
-    height: 3;
+    height: auto;
+    max-height: 6;
     border: solid $primary-background;
     background: $surface;
     padding: 0 1;
-    content-align: left middle;
 }
 
 #audit-scroll, #diff-scroll {
