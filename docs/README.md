@@ -28,9 +28,9 @@ Open the TUI on a directory of cassettes:
 vcr-tui path/to/cassettes
 ```
 
-Inside it, `j`/`k` and the arrow keys move, `tab` cycles panes, `/` filters
-the focused pane, `c` switches channel, `r` rescans the directory, and `q`
-quits.
+Inside it, press `?` for the list of keys. The
+[project README](https://github.com/kyleking/vcr-tui#usage) describes what each
+one does.
 
 The same directory is browsable from the shell. `files` lists what the active
 channel matches, `keys` lists the key paths inside one file, `preview` renders

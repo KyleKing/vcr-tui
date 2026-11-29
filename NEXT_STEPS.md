@@ -197,6 +197,4 @@ Priority, from what this project's own users produce:
 
 ### Small items
 
-- Re-add a `?` help modal listing the key bindings (an idea from the closed
-  Phase 3 PR #6).
 - Ship an annotated `examples/vcr-tui.toml` (from the closed Phase 5 PR #5).

@@ -52,11 +52,18 @@ vcr-tui path/to/cassettes
 In the TUI, a cassette opens as a list of its recorded requests (method,
 status, response size, URL). Highlighting one shows its request and response
 headers and decoded bodies: JSON pretty-printed, gzip/deflate and `!!binary`
-bodies decoded, form data split into pairs. `v` toggles the raw YAML key tree,
-`/` filters whichever list has focus, `a` opens the suite audit, `d` shows what
-changed since `HEAD`, `c` cycles channels, and `r` rescans. A cassette that does
-not parse stays in the list, and the preview pane shows the file, line, and
-column of the error.
+bodies decoded, form data split into pairs. A cassette that does not parse stays
+in the list, and the preview pane shows the file, line, and column of the error.
+
+In every list, `j`/`k` and the arrow keys move and `g`/`G` jump to the first and
+last row. `tab`/`shift+tab` cycle panes and `enter` selects a row. `v` toggles
+the raw YAML key tree, `/` filters whichever list has focus, `a` opens the suite
+audit, `d` shows what changed since `HEAD`, `[`/`]` step to the previous and next
+channel (`c` also steps forward), and `r` rescans. `y` copies the preview when
+the request or key list has focus, and otherwise the selected file's path. `esc`
+clears a filter or returns from the request or key list to the file list, and it
+closes the audit and diff screens. It never quits: `q` on the main screen does.
+`?` lists the keys.
 
 Or use the CLI subcommands for quick inspection without the TUI:
 
