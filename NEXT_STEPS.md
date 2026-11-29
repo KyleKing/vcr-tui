@@ -13,13 +13,11 @@ Still open from that migration:
 - ~~`docs/README.md` still carries the template's placeholder text~~ — done:
   rewritten to describe this project (uv install, real CLI/TUI examples).
 - ~~`pyproject.toml` carries both a `[tool.mypy]` config and the project's
-  `ty` type checker~~ — done: the stale `[tool.mypy]` section was removed; ty
-  is the type gate.
-- ~~Decide whether gates run via `./run main` (calcipy tasks) or direct
-  `uv run ruff/ty/pytest`~~ — decided: gates are `uv run ruff check .`,
-  `uv run ty check src`, and `uv run pytest` (see AGENTS.local.md). `./run`
-  stays as the calcipy convenience wrapper until this project adopts the
-  calcipy ruff standard; revisit only then.
+  `ty` type checker~~ — done: both stay. `AGENTS.md` requires mypy and
+  pyright, and CI gates on ty alone (see AGENTS.local.md for every check).
+- `./run main` fails at `types.ty` until calcipy resolves a `src/` layout
+  there, as its lint task already does. Delete the workaround in
+  AGENTS.local.md with that upgrade.
 - ~~Ruff currently uses this project's narrow `select` list~~ — done: the
   package adopted the calcipy `select = ['ALL']` standard (`076ac8a`,
   `976759e`).
@@ -100,8 +98,11 @@ import os, pty, subprocess, time
 
 master, slave = pty.openpty()
 p = subprocess.Popen(
-    [".venv/bin/vcr-tui", "fixtures/cassettes"],
-    stdin=slave, stdout=slave, stderr=slave, start_new_session=True,
+    ['.venv/bin/vcr-tui', 'fixtures/cassettes'],
+    stdin=slave,
+    stdout=slave,
+    stderr=slave,
+    start_new_session=True,
 )
 os.close(slave)
 print(p.pid)
