@@ -122,11 +122,11 @@ async def test_toggle_switches_to_raw_keys_and_back(tmp_path: Path) -> None:
 
         await pilot.press('tab', 'v')
         await pilot.pause()
-        shown_after_toggle = screen.showing_interactions
+        shown_after_toggle, focused_after_toggle = screen.showing_interactions, screen.focused
         assert not shown_after_toggle
         assert yaml_viewer.display
         assert not interaction_list.display
-        assert screen.focused is yaml_viewer
+        assert focused_after_toggle is yaml_viewer
 
         await pilot.press('v')
         await pilot.pause()

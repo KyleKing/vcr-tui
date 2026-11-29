@@ -4,10 +4,11 @@ requires = ["uv_build>=0.9.26,<2.0"]
 
 [dependency-groups]
 dev = [
-  "calcipy[recommended]>=6.0.1",
-  "pytest>=8.0.0",
+  "calcipy[recommended]>=6.1.0rc1",
+  "pyright[nodejs]>=1.1.414",
   "pytest-asyncio>=0.26.0",
   "pytest-textual-snapshot>=1.0.0",
+  "pytest>=8.0.0",
 ]
 
 [project]
@@ -31,7 +32,7 @@ dependencies = [
   "tomli-w>=1.2.0",
 ]
 description = "TUI for previewing VCR cassettes and machine-generated files"
-keywords = ["calcipy_template", "tui", "vcr", "textual"]
+keywords = ["calcipy_template", "textual", "tui", "vcr"]
 license = "MIT"
 maintainers = []
 name = "vcr_tui"
