@@ -626,6 +626,13 @@
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">⚓︎</a></h2>
 <h3 id="feat">Feat<a class="headerlink" href="#feat" title="Permanent link">⚓︎</a></h3>
 <ul>
+<li><strong>ui</strong>: show load errors and empty states and give the key list more height</li>
+<li><strong>ui</strong>: show cassette changes since HEAD with <code>d</code></li>
+<li><strong>diff</strong>: compare cassettes with a git ref interaction by interaction</li>
+<li><strong>ui</strong>: open the suite audit with <code>a</code></li>
+<li><strong>audit</strong>: summarize every cassette and flag what needs review</li>
+<li><strong>ui</strong>: open cassettes as an interaction list with request/response detail</li>
+<li><strong>preview</strong>: parse cassettes into HTTP interactions with decoded bodies</li>
 <li><strong>config</strong>: add a json channel so a generated file previews like a cassette</li>
 <li><strong>ui</strong>: name the reload binding Rescan</li>
 <li><strong>ui</strong>: aim the / filter at the focused pane</li>
@@ -636,6 +643,8 @@
 </ul>
 <h3 id="fix">Fix<a class="headerlink" href="#fix" title="Permanent link">⚓︎</a></h3>
 <ul>
+<li><strong>cli</strong>: run subcommands without a directory argument</li>
+<li><strong>preview</strong>: report unreadable cassettes and configs instead of crashing</li>
 <li><strong>preview</strong>: expand embedded JSON in every YAML render, not just file previews</li>
 <li><strong>preview</strong>: expand embedded JSON so a file preview is readable</li>
 <li><strong>config</strong>: let a local channel override the global definition</li>
