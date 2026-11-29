@@ -149,15 +149,17 @@ class TestSecrets:
         assert report.findings[0].message == 'response body has unredacted access_token'
 
     def test_form_fields(self):
-        report = audit([
-            _cassette(
-                _interaction(
-                    method='POST',
-                    request_headers={'Content-Type': ['application/x-www-form-urlencoded']},
-                    request_body='grant_type=password&password=hunter2',
+        report = audit(
+            [
+                _cassette(
+                    _interaction(
+                        method='POST',
+                        request_headers={'Content-Type': ['application/x-www-form-urlencoded']},
+                        request_body='grant_type=password&password=hunter2',
+                    ),
                 ),
-            ),
-        ])
+            ]
+        )
         assert _codes(report) == [('error', 'secret-field')]
         assert report.findings[0].message.startswith('request body')
 
@@ -176,14 +178,16 @@ class TestSecrets:
         assert any(label in f.message for f in report.findings)
 
     def test_set_cookie_and_email(self):
-        report = audit([
-            _cassette(
-                _interaction(
-                    response_headers={'Set-Cookie': ['session=abc']},
-                    response_body='{"email": "a@example.com", "cc": "b@example.org"}',
+        report = audit(
+            [
+                _cassette(
+                    _interaction(
+                        response_headers={'Set-Cookie': ['session=abc']},
+                        response_body='{"email": "a@example.com", "cc": "b@example.org"}',
+                    ),
                 ),
-            ),
-        ])
+            ]
+        )
         assert _codes(report) == [('warning', 'set-cookie'), ('info', 'email')]
         assert '2 email address(es)' in report.findings[1].message
         assert report.failed('warning')
@@ -331,23 +335,25 @@ def test_mask_text_removes_secrets(text: str, key_path: str) -> None:
 
 
 def test_mask_interaction_keeps_ordinary_values() -> None:
-    interaction = parse_cassette({
-        'interactions': [
-            {
-                'request': {
-                    'method': 'GET',
-                    'uri': 'https://me:hunter2@x.test/a?page=1&api_key=hunter2',
-                    'headers': {'Authorization': ['Basic hunter2'], 'Accept': ['text/plain']},
-                    'body': 'password=hunter2',
+    interaction = parse_cassette(
+        {
+            'interactions': [
+                {
+                    'request': {
+                        'method': 'GET',
+                        'uri': 'https://me:hunter2@x.test/a?page=1&api_key=hunter2',
+                        'headers': {'Authorization': ['Basic hunter2'], 'Accept': ['text/plain']},
+                        'body': 'password=hunter2',
+                    },
+                    'response': {
+                        'status': {'code': 200},
+                        'headers': {'Set-Cookie': ['sid=hunter2']},
+                        'body': {'string': '{"access_token": "hunter2", "name": "jane"}'},
+                    },
                 },
-                'response': {
-                    'status': {'code': 200},
-                    'headers': {'Set-Cookie': ['sid=hunter2']},
-                    'body': {'string': '{"access_token": "hunter2", "name": "jane"}'},
-                },
-            },
-        ],
-    })[0]
+            ],
+        }
+    )[0]
 
     text = render_text(mask_interaction(interaction))
 

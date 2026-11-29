@@ -21,26 +21,28 @@ from vcr_tui.preview.cassette import Body, HttpMessage, Interaction
 ChangeKind = Literal['added', 'removed', 'changed']
 FileStatus = Literal['added', 'deleted', 'modified']
 
-VOLATILE_HEADERS = frozenset({
-    'age',
-    'cf-ray',
-    'content-length',
-    'date',
-    'etag',
-    'expires',
-    'last-modified',
-    'request-id',
-    'server-timing',
-    'traceparent',
-    'x-amz-cf-id',
-    'x-amzn-requestid',
-    'x-amzn-trace-id',
-    'x-cache',
-    'x-correlation-id',
-    'x-request-id',
-    'x-runtime',
-    'x-trace-id',
-})
+VOLATILE_HEADERS = frozenset(
+    {
+        'age',
+        'cf-ray',
+        'content-length',
+        'date',
+        'etag',
+        'expires',
+        'last-modified',
+        'request-id',
+        'server-timing',
+        'traceparent',
+        'x-amz-cf-id',
+        'x-amzn-requestid',
+        'x-amzn-trace-id',
+        'x-cache',
+        'x-correlation-id',
+        'x-request-id',
+        'x-runtime',
+        'x-trace-id',
+    }
+)
 _VALUE_WIDTH = 80
 _MISSING = object()
 

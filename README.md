@@ -50,23 +50,31 @@ vcr-tui path/to/cassettes
 ```
 
 In the TUI, a cassette opens as a list of its recorded requests (method,
-status, response size, URL). Highlighting one shows its request and response
+status, response size, URL).
+Highlighting one shows its request and response
 headers and decoded bodies: JSON pretty-printed, gzip/deflate and `!!binary`
-bodies decoded, form data split into pairs. A cassette that does not parse stays
+bodies decoded, form data split into pairs.
+A cassette that does not parse stays
 in the list, and the preview pane shows the file, line, and column of the error.
 
 In every list, `j`/`k` and the arrow keys move and `g`/`G` jump to the first and
-last row. `tab`/`shift+tab` cycle panes and `enter` selects a row. `v` toggles
+last row.
+`tab`/`shift+tab` cycle panes and `enter` selects a row.
+`v` toggles
 the raw YAML key tree, `/` filters whichever list has focus, `a` opens the suite
 audit, `d` shows what changed since `HEAD`, `[`/`]` step to the previous and next
-channel (`c` also steps forward), and `r` rescans. `y` copies the preview when
-the request or key list has focus, and otherwise the selected file's path. `esc`
+channel (`c` also steps forward), and `r` rescans.
+`y` copies the preview when
+the request or key list has focus, and otherwise the selected file's path.
+`esc`
 clears a filter or returns from the request or key list to the file list, and it
-closes the audit and diff screens. It never quits: `q` on the main screen does.
+closes the audit and diff screens.
+It never quits: `q` on the main screen does.
 `?` lists the keys.
 
 Copied preview text has likely secrets (credential headers, cookies, token fields
-and query parameters) shown as `[masked]`. Matching is by name and pattern, so
+and query parameters) shown as `[masked]`.
+Matching is by name and pattern, so
 check what you paste.
 
 Or use the CLI subcommands for quick inspection without the TUI:
@@ -87,7 +95,8 @@ vcr-tui diff [REF]                       # what changed in each cassette since R
 `vcr-tui [DIR] diff [REF] [--ignore-header NAME] [--ignore-field KEY] [--format json] [--exit-code]`
 compares every changed cassette under the directory with its version at `REF`
 (default `HEAD`, so it shows a re-recording before you commit it; untracked
-cassettes count as added). Interactions are paired by method and URL path in
+cassettes count as added).
+Interactions are paired by method and URL path in
 recorded order, then compared on status, headers, and bodies:
 
 ```text
@@ -101,8 +110,10 @@ tests/cassettes/test_api/test_list.yaml (modified): 1 changed, 1 added, 0 remove
 
 JSON bodies are compared field by field; other bodies get a short line diff.
 Headers that change on every recording (`Date`, `ETag`, request and trace IDs,
-...) are ignored; add more with `--ignore-header`, and skip JSON keys such as
-`updated_at` with `--ignore-field`. `--exit-code` exits 1 when anything changed.
+...)
+are ignored; add more with `--ignore-header`, and skip JSON keys such as
+`updated_at` with `--ignore-field`.
+`--exit-code` exits 1 when anything changed.
 
 ### Auditing a suite
 
@@ -110,17 +121,17 @@ Headers that change on every recording (`Date`, `ETag`, request and trace IDs,
 summarizes every cassette under the directory: calls per host, endpoints
 (with id-like path segments collapsed to `{id}`) by status code, and findings:
 
-| Severity | Code | Meaning |
-| --- | --- | --- |
-| error | `secret-header` | `Authorization`, `Cookie`, or a `*token*`/`*secret*` request header recorded unredacted |
-| error | `secret-query` | `api_key`, `access_token`, `password`, ... in the URL |
-| error | `secret-field` | a password/token/secret field in a JSON or form body |
-| error | `secret-token` | a JWT, AWS key, GitHub or Slack token, or private key in a body |
-| warning | `set-cookie` | a response sets a cookie |
-| warning | `large-body` | a response body over `--max-body` bytes (default 100 KB) |
-| warning | `empty-cassette` / `unreadable` | nothing recorded / the YAML does not parse |
-| warning | `no-test` | pytest-recording layout, but no `def test_...` matches the cassette name |
-| info | `duplicate` / `server-error` / `email` | repeated requests, recorded 5xx, email addresses |
+| Severity | Code                                   | Meaning                                                                                 |
+| -------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
+| error    | `secret-header`                        | `Authorization`, `Cookie`, or a `*token*`/`*secret*` request header recorded unredacted |
+| error    | `secret-query`                         | `api_key`, `access_token`, `password`, ... in the URL                                   |
+| error    | `secret-field`                         | a password/token/secret field in a JSON or form body                                    |
+| error    | `secret-token`                         | a JWT, AWS key, GitHub or Slack token, or private key in a body                         |
+| warning  | `set-cookie`                           | a response sets a cookie                                                                |
+| warning  | `large-body`                           | a response body over `--max-body` bytes (default 100 KB)                                |
+| warning  | `empty-cassette` / `unreadable`        | nothing recorded / the YAML does not parse                                              |
+| warning  | `no-test`                              | pytest-recording layout, but no `def test_...` matches the cassette name                |
+| info     | `duplicate` / `server-error` / `email` | repeated requests, recorded 5xx, email addresses                                        |
 
 Values such as `REDACTED`, `***`, `<TOKEN>`, or `[FILTERED]` count as redacted.
 It exits 1 when any finding reaches `--fail-on` (default `error`), so it can

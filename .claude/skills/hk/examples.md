@@ -1,6 +1,7 @@
 # hk Configuration Examples
 
-This document provides ready-to-use hk configurations for common project types and scenarios.
+This document provides ready-to-use hk configurations for common project types and
+scenarios.
 
 ## Quick Start Examples
 
@@ -864,4 +865,7 @@ hooks {
 }
 ```
 
-These examples demonstrate common hk configurations for various project types and use cases. Adapt them to your specific needs by modifying glob patterns, commands, and hook configurations.
+These examples demonstrate common hk configurations for various project types and use
+cases.
+Adapt them to your specific needs by modifying glob patterns, commands, and hook
+configurations.

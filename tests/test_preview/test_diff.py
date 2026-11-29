@@ -252,17 +252,19 @@ def _write(path: Path, *entries) -> None:
     lines = ['interactions:']
     for entry in entries:
         request, response = entry['request'], entry['response']
-        lines.extend([
-            '- request:',
-            f'    method: {request["method"]}',
-            f'    uri: {request["uri"]}',
-            '    body: null',
-            '    headers: {}',
-            '  response:',
-            f'    status: {{code: {response["status"]["code"]}, message: OK}}',
-            '    headers: {}',
-            f'    body: {{string: {json.dumps(response["body"]["string"])}}}',
-        ])
+        lines.extend(
+            [
+                '- request:',
+                f'    method: {request["method"]}',
+                f'    uri: {request["uri"]}',
+                '    body: null',
+                '    headers: {}',
+                '  response:',
+                f'    status: {{code: {response["status"]["code"]}, message: OK}}',
+                '    headers: {}',
+                f'    body: {{string: {json.dumps(response["body"]["string"])}}}',
+            ]
+        )
     lines.append('version: 1')
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('\n'.join(lines) + '\n', encoding='utf-8')

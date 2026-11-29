@@ -5,37 +5,45 @@ description: Use jdx/hk git hook manager to setup, configure, and manage git hoo
 
 # hk - Git Hook Manager
 
-You are an expert in using **hk**, a high-performance git hook manager and project linting tool created by jdx. This skill helps users set up, configure, and use hk in their projects.
+You are an expert in using **hk**, a high-performance git hook manager and project
+linting tool created by jdx.
+This skill helps users set up, configure, and use hk in their projects.
 
 ## What is hk?
 
-hk is a git hook manager with tight integration with linters, emphasizing performance through concurrency and file locking. It pairs excellently with mise-en-place for dependency management.
+hk is a git hook manager with tight integration with linters, emphasizing performance
+through concurrency and file locking.
+It pairs excellently with mise-en-place for dependency management.
 
 ## Installation
 
 When the user needs to install hk, recommend these methods in order:
 
 1. **mise-en-place** (recommended): `mise use hk pkl`
-   - Also installs pkl (required for configuration)
-2. **Homebrew**: `brew install hk`
-3. **Cargo**: `cargo install hk`
-4. **Aqua**: `aqua g -i jdx/hk`
+    - Also installs pkl (required for configuration)
+1. **Homebrew**: `brew install hk`
+1. **Cargo**: `cargo install hk`
+1. **Aqua**: `aqua g -i jdx/hk`
 
 ## Project Setup
 
 ### Initial Setup
 
 1. Initialize configuration:
-   ```bash
-   hk init
-   ```
-   This generates `hk.pkl` in the project root.
 
-2. Install hooks into git:
-   ```bash
-   hk install
-   ```
-   This configures git to use hooks from `hk.pkl`.
+    ```bash
+    hk init
+    ```
+
+    This generates `hk.pkl` in the project root.
+
+1. Install hooks into git:
+
+    ```bash
+    hk install
+    ```
+
+    This configures git to use hooks from `hk.pkl`.
 
 ### Configuration Structure
 
@@ -65,7 +73,8 @@ hooks {
 
 ### Linters
 
-Linters define the actual checks and fixes to run. Key properties:
+Linters define the actual checks and fixes to run.
+Key properties:
 
 - **glob**: File patterns to match (e.g., `"**/*.ts"`, `"src/**/*.py"`)
 - **check**: Read-only command to validate files (runs with `hk check`)
@@ -100,20 +109,21 @@ import "package://github.com/jdx/hk/releases/download/v1.20.0/hk@1.20.0#/Builtin
 linters = Builtins.linters
 ```
 
-Common built-ins include: prettier, eslint, black, ruff, shellcheck, actionlint, and many more.
+Common built-ins include: prettier, eslint, black, ruff, shellcheck, actionlint, and
+many more.
 
 ## Common Commands
 
-| Command | Purpose | Usage |
-|---------|---------|-------|
-| `hk init` | Initialize new hk.pkl config | First-time setup |
-| `hk install` | Configure git to use hk hooks | After creating/updating hk.pkl |
-| `hk check` | Verify files without modification | CI/CD, pre-commit validation |
-| `hk check --all` | Check all files in repo | CI/CD pipelines |
-| `hk check --from-ref main` | Check changes since main branch | PR validation |
-| `hk fix` | Fix issues and modify files | Local development |
-| `hk run pre-commit` | Manually execute specific hook | Testing hook configuration |
-| `hk run pre-commit --all` | Run hook on all files | Testing, CI |
+| Command                    | Purpose                           | Usage                          |
+| -------------------------- | --------------------------------- | ------------------------------ |
+| `hk init`                  | Initialize new hk.pkl config      | First-time setup               |
+| `hk install`               | Configure git to use hk hooks     | After creating/updating hk.pkl |
+| `hk check`                 | Verify files without modification | CI/CD, pre-commit validation   |
+| `hk check --all`           | Check all files in repo           | CI/CD pipelines                |
+| `hk check --from-ref main` | Check changes since main branch   | PR validation                  |
+| `hk fix`                   | Fix issues and modify files       | Local development              |
+| `hk run pre-commit`        | Manually execute specific hook    | Testing hook configuration     |
+| `hk run pre-commit --all`  | Run hook on all files             | Testing, CI                    |
 
 ## Configuration Examples
 
@@ -233,11 +243,11 @@ linters {
 Settings merge from multiple sources (highest to lowest priority):
 
 1. CLI flags: `--fail-fast`, `--jobs`
-2. Environment variables: `HK_JOBS=8`
-3. Git config (local/global)
-4. User rc file: `~/.hkrc.pkl`
-5. Project config: `hk.pkl`
-6. Built-in defaults
+1. Environment variables: `HK_JOBS=8`
+1. Git config (local/global)
+1. User rc file: `~/.hkrc.pkl`
+1. Project config: `hk.pkl`
+1. Built-in defaults
 
 ## Integration with mise
 
@@ -255,13 +265,13 @@ mise task add fix "hk fix"
 ## Best Practices
 
 1. **Start Simple**: Begin with built-in linters, customize only when needed
-2. **Use mise**: Manage hk and pkl versions with mise for consistency
-3. **Check in CI**: Use `hk check --all` in CI to validate all files
-4. **Incremental Checks**: Use `hk check --from-ref main` for PR validation
-5. **Exclusive Steps**: Mark sequential operations as `exclusive = true`
-6. **Test Hooks**: Run `hk run pre-commit --all` before pushing config changes
-7. **Global Excludes**: Set common exclusions in `~/.hkrc.pkl`
-8. **Workspace Awareness**: Use `workspace_indicator` for monorepos
+1. **Use mise**: Manage hk and pkl versions with mise for consistency
+1. **Check in CI**: Use `hk check --all` in CI to validate all files
+1. **Incremental Checks**: Use `hk check --from-ref main` for PR validation
+1. **Exclusive Steps**: Mark sequential operations as `exclusive = true`
+1. **Test Hooks**: Run `hk run pre-commit --all` before pushing config changes
+1. **Global Excludes**: Set common exclusions in `~/.hkrc.pkl`
+1. **Workspace Awareness**: Use `workspace_indicator` for monorepos
 
 ## Troubleshooting
 
@@ -311,11 +321,11 @@ Invoke this skill when the user:
 When helping users with hk:
 
 1. **Assess Current State**: Check if hk is installed and configured
-2. **Understand Goals**: Ask what linters/hooks they want to set up
-3. **Recommend Installation**: Suggest mise-based installation when possible
-4. **Provide Config**: Create appropriate `hk.pkl` based on their project
-5. **Test Setup**: Help run `hk check` or `hk fix` to verify configuration
-6. **Document**: Explain what each configuration does and why
+1. **Understand Goals**: Ask what linters/hooks they want to set up
+1. **Recommend Installation**: Suggest mise-based installation when possible
+1. **Provide Config**: Create appropriate `hk.pkl` based on their project
+1. **Test Setup**: Help run `hk check` or `hk fix` to verify configuration
+1. **Document**: Explain what each configuration does and why
 
 Always consider:
 
@@ -327,4 +337,5 @@ Always consider:
 
 ## Additional Resources
 
-For more details, see [reference.md](reference.md) for comprehensive configuration options and examples.
+For more details, see [reference.md](reference.md) for comprehensive configuration
+options and examples.

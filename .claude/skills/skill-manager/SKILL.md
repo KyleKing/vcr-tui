@@ -5,7 +5,9 @@ description: Manages Claude Skills lifecycle - creating, updating, maintaining, 
 
 # Skill Manager - Claude Skills Lifecycle Management
 
-You are an expert in managing Claude Skills, which are project-specific knowledge bases that provide specialized guidance. This skill helps you create, update, maintain, and version skills effectively.
+You are an expert in managing Claude Skills, which are project-specific knowledge bases
+that provide specialized guidance.
+This skill helps you create, update, maintain, and version skills effectively.
 
 ## What are Claude Skills?
 
@@ -113,6 +115,7 @@ References to other skill files or external docs...
 ### Step 1: Identify the Domain
 
 Determine:
+
 - **What expertise** does this skill provide?
 - **What triggers** should invoke it? (frameworks, tools, patterns, file types)
 - **What scope** - project-specific or general knowledge?
@@ -121,6 +124,7 @@ Determine:
 ### Step 2: Gather Source Material
 
 Collect:
+
 - Official documentation
 - Project conventions and patterns
 - Common pitfalls and solutions
@@ -132,6 +136,7 @@ Collect:
 Organize into:
 
 **SKILL.md** (Main file):
+
 - Clear, concise overview
 - Core concepts (2-5 key ideas)
 - Common patterns and templates
@@ -139,18 +144,21 @@ Organize into:
 - When to use guidance
 
 **quick-reference.md** (Optional):
+
 - Cheat sheets
 - Quick lookup tables
 - Code templates
 - Command references
 
 **guide.md** (Optional):
+
 - Comprehensive explanations
 - Architecture and design
 - Advanced topics
 - Detailed examples
 
 **examples.md** (Optional):
+
 - Real-world use cases
 - Complete code examples
 - Step-by-step tutorials
@@ -160,16 +168,20 @@ Organize into:
 The `description` field is critical - it determines when the skill activates.
 
 **Good triggers:**
+
 ```yaml
-description: Expert in React hooks and state management. Invoke when user asks about useState, useEffect, custom hooks, or React component patterns.
+description: Expert in React hooks and state management. Invoke when user asks 
+  about useState, useEffect, custom hooks, or React component patterns.
 ```
 
 **Bad triggers:**
+
 ```yaml
 description: Helps with React.
 ```
 
 **Key principles:**
+
 - Mention specific terms users will say
 - Include framework/tool names
 - List key concepts and APIs
@@ -180,16 +192,17 @@ description: Helps with React.
 After creating the skill:
 
 1. **Check structure**: Ensure SKILL.md exists with proper frontmatter
-2. **Test triggers**: Try sample questions that should invoke it
-3. **Review content**: Is it clear, concise, and actionable?
-4. **Check links**: Do references to other files work?
-5. **Test examples**: Do code snippets run correctly?
+1. **Test triggers**: Try sample questions that should invoke it
+1. **Review content**: Is it clear, concise, and actionable?
+1. **Check links**: Do references to other files work?
+1. **Test examples**: Do code snippets run correctly?
 
 ## Updating Existing Skills
 
 ### When to Update
 
 Update skills when:
+
 - New versions of tools/frameworks release
 - Best practices evolve
 - Common issues are discovered
@@ -199,35 +212,40 @@ Update skills when:
 ### Update Process
 
 1. **Identify changes**:
-   ```bash
-   # Check skill age
-   ls -lah .claude/skills/<skill-name>/
 
-   # Review recent framework changes
-   # Check official docs for updates
-   ```
+    ```bash
+    # Check skill age
+    ls -lah .claude/skills/<skill-name>/
 
-2. **Document updates**:
-   - Note what changed (version, features, deprecations)
-   - Identify affected sections
-   - Plan content additions/modifications
+    # Review recent framework changes
+    # Check official docs for updates
+    ```
 
-3. **Update content**:
-   - Modify SKILL.md for core changes
-   - Update examples with new patterns
-   - Add new best practices
-   - Deprecate old patterns (but explain why)
+1. **Document updates**:
 
-4. **Validate**:
-   - Test updated code examples
-   - Verify documentation links
-   - Check for contradictions
-   - Test skill invocation
+    - Note what changed (version, features, deprecations)
+    - Identify affected sections
+    - Plan content additions/modifications
 
-5. **Version tracking** (optional):
-   - Add version note to README.md
-   - Document change history
-   - Note source documentation versions
+1. **Update content**:
+
+    - Modify SKILL.md for core changes
+    - Update examples with new patterns
+    - Add new best practices
+    - Deprecate old patterns (but explain why)
+
+1. **Validate**:
+
+    - Test updated code examples
+    - Verify documentation links
+    - Check for contradictions
+    - Test skill invocation
+
+1. **Version tracking** (optional):
+
+    - Add version note to README.md
+    - Document change history
+    - Note source documentation versions
 
 ### Update Template
 
@@ -252,17 +270,20 @@ Add version information to README.md:
 ### Regular Maintenance Tasks
 
 **Monthly:**
+
 - Review for outdated information
 - Check external documentation links
 - Update examples if dependencies changed
 
 **Quarterly:**
+
 - Compare with official docs for changes
 - Review invocation patterns - are they working?
 - Gather user feedback
 - Consider splitting large skills
 
 **Annually:**
+
 - Major refactor if needed
 - Archive deprecated content
 - Consolidate overlapping skills
@@ -284,6 +305,7 @@ Add version information to README.md:
 When a skill grows too large (> 1000 lines), consider:
 
 **Option 1: Split by Subtopic**
+
 ```
 react-hooks/              →  react-state-hooks/
   SKILL.md                    SKILL.md (useState, useReducer)
@@ -296,6 +318,7 @@ react-hooks/              →  react-state-hooks/
 ```
 
 **Option 2: Separate by Level**
+
 ```
 django/                   →  django-basics/
   SKILL.md                    SKILL.md (getting started)
@@ -305,6 +328,7 @@ django/                   →  django-basics/
 ```
 
 **Option 3: Extract Reference Material**
+
 ```
 api-guide/                →  api-guide/
   SKILL.md (huge)             SKILL.md (concise overview)
@@ -317,6 +341,7 @@ api-guide/                →  api-guide/
 ### Content Guidelines
 
 **Do:**
+
 - ✅ Use clear, concise language
 - ✅ Provide working code examples
 - ✅ Include common pitfalls
@@ -327,6 +352,7 @@ api-guide/                →  api-guide/
 - ✅ Keep scope focused
 
 **Don't:**
+
 - ❌ Copy entire documentation sites
 - ❌ Include untested code
 - ❌ Make skills too broad
@@ -338,11 +364,13 @@ api-guide/                →  api-guide/
 ### Naming Conventions
 
 **Skill directory names:**
+
 - Use lowercase with hyphens: `skill-name`
 - Be specific: `textual` not `tui-framework`
 - Avoid version numbers: `django` not `django-5`
 
 **File names:**
+
 - `SKILL.md` - Always uppercase (required)
 - `README.md` - Uppercase (convention)
 - Other files: lowercase with hyphens
@@ -350,6 +378,7 @@ api-guide/                →  api-guide/
 ### Documentation Standards
 
 Each skill should document:
+
 - **Purpose**: What expertise does it provide?
 - **Scope**: What's included and excluded?
 - **Prerequisites**: Required knowledge or tools
@@ -362,13 +391,15 @@ Each skill should document:
 ### From Official Docs
 
 **Process:**
+
 1. Identify core concepts (5-10 key topics)
-2. Extract common patterns and examples
-3. Note best practices and anti-patterns
-4. Create concise summaries
-5. Link to official docs for details
+1. Extract common patterns and examples
+1. Note best practices and anti-patterns
+1. Create concise summaries
+1. Link to official docs for details
 
 **Example:**
+
 ```
 Official Docs (100 pages)  →  Skill Structure:
 ├── Getting Started             SKILL.md (core concepts)
@@ -381,13 +412,15 @@ Official Docs (100 pages)  →  Skill Structure:
 ### From Internal Knowledge
 
 **Process:**
+
 1. Document team conventions
-2. Capture tribal knowledge
-3. Record common solutions
-4. Include project-specific patterns
-5. Add context for decisions
+1. Capture tribal knowledge
+1. Record common solutions
+1. Include project-specific patterns
+1. Add context for decisions
 
 **Example: Project Patterns Skill**
+
 ```markdown
 ---
 name: project-patterns
@@ -413,6 +446,7 @@ Skills can be referenced by other tools:
 ### For Documentation
 
 **docs/DEVELOPMENT.md:**
+
 ```markdown
 ## Development Guides
 
@@ -445,10 +479,10 @@ Reference skills in CI configuration:
 
 ```yaml
 # .github/workflows/validate.yml
-- name: Validate Skills
-  run: |
-    # Check skill structure
-    python scripts/validate_skills.py
+  - name: Validate Skills
+    run: |
+      # Check skill structure
+      python scripts/validate_skills.py
 ```
 
 ## Skill Templates
@@ -485,7 +519,9 @@ Invoke when the user asks about [triggers].
 
 ### Comprehensive Skill Template
 
-See `.claude/skills/textual/SKILL.md` for a complete example of a well-structured skill with:
+See `.claude/skills/textual/SKILL.md` for a complete example of a well-structured skill
+with:
+
 - Clear triggers
 - Supporting files (quick-reference.md, guide.md)
 - Multiple sections with depth
@@ -497,12 +533,14 @@ See `.claude/skills/textual/SKILL.md` for a complete example of a well-structure
 ### Skill Not Invoking
 
 **Check:**
+
 1. Is `name` in frontmatter lowercase with hyphens?
-2. Does `description` include specific trigger words?
-3. Is the skill in `.claude/skills/<name>/SKILL.md`?
-4. Are there typos in the frontmatter YAML?
+1. Does `description` include specific trigger words?
+1. Is the skill in `.claude/skills/<name>/SKILL.md`?
+1. Are there typos in the frontmatter YAML?
 
 **Fix:**
+
 ```bash
 # Verify structure
 ls -la .claude/skills/<skill-name>/SKILL.md
@@ -516,6 +554,7 @@ head -10 .claude/skills/<skill-name>/SKILL.md
 **Problem:** Multiple skills trigger for the same query
 
 **Solution:**
+
 - Make descriptions more specific
 - Narrow skill scope
 - Split broad skills into focused ones
@@ -526,6 +565,7 @@ head -10 .claude/skills/<skill-name>/SKILL.md
 **Problem:** Skill contains deprecated information
 
 **Solution:**
+
 - Add version tracking to README
 - Mark deprecated sections clearly
 - Update with current best practices
@@ -536,6 +576,7 @@ head -10 .claude/skills/<skill-name>/SKILL.md
 **Scenario:** Create a pytest skill for this project
 
 **Step 1: Gather information**
+
 ```bash
 # Check what testing framework is used
 grep -r "pytest" . --include="*.toml" --include="*.txt"
@@ -545,11 +586,13 @@ find . -name "test_*.py" | head -5
 ```
 
 **Step 2: Create structure**
+
 ```bash
 mkdir -p .claude/skills/pytest-patterns
 ```
 
 **Step 3: Write SKILL.md**
+
 ```markdown
 ---
 name: pytest-patterns
@@ -564,10 +607,12 @@ You are an expert in pytest testing for Python applications...
 ```
 
 **Step 4: Add supporting files**
+
 - `quick-reference.md`: Common fixture patterns, assertion examples
 - `examples.md`: Real test examples from the project
 
 **Step 5: Test**
+
 - Ask: "How do I write a pytest fixture?"
 - Verify skill is invoked
 - Check if guidance is helpful
@@ -577,13 +622,14 @@ You are an expert in pytest testing for Python applications...
 When helping users manage skills:
 
 1. **Assess current state**: Check existing skills and their quality
-2. **Understand goals**: What knowledge needs to be captured?
-3. **Plan structure**: Which format best fits the content?
-4. **Create/update systematically**: Follow the templates and processes
-5. **Validate thoroughly**: Test invocation and content quality
-6. **Document clearly**: Explain what was done and why
+1. **Understand goals**: What knowledge needs to be captured?
+1. **Plan structure**: Which format best fits the content?
+1. **Create/update systematically**: Follow the templates and processes
+1. **Validate thoroughly**: Test invocation and content quality
+1. **Document clearly**: Explain what was done and why
 
 Always consider:
+
 - Is this the right level of detail?
 - Will the triggers work effectively?
 - Is the content maintainable long-term?
@@ -593,9 +639,11 @@ Always consider:
 ## Additional Resources
 
 For examples of well-structured skills, see:
+
 - `.claude/skills/textual/` - Comprehensive framework skill
 - `.claude/skills/hk/` - Tool-specific skill with detailed reference
 
 ## Version Tracking
 
-This skill documents Claude Skills format as of January 2025. The format may evolve with future Claude Code releases.
+This skill documents Claude Skills format as of January 2025.
+The format may evolve with future Claude Code releases.

@@ -16,10 +16,13 @@ Run `./run main` before reporting work as done.
 
 ## Conventions
 
-- Python runs through uv (`uv run <tool>`). Never install tools globally for this project
+- Python runs through uv (`uv run <tool>`).
+    Never install tools globally for this project
 - ruff formats and lints, and mypy and pyright must both pass
 - Commit messages follow Conventional Commits and commitizen bumps versions from them
 
-This file is template-owned and `copier update` keeps it current. Put project-specific guidance in `AGENTS.local.md` (loaded below when present) or in a nested `AGENTS.md` scoped to its directory.
+This file is template-owned and `copier update` keeps it current.
+Put project-specific guidance in `AGENTS.local.md` (loaded below when present) or in a
+nested `AGENTS.md` scoped to its directory.
 
 @AGENTS.local.md

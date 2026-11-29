@@ -5,11 +5,11 @@ A complete guide to building TUI (Text User Interface) applications with Textual
 ## Table of Contents
 
 1. [Core Concepts & Architecture](#core-concepts--architecture)
-2. [Directory Structure & Code Organization](#directory-structure--code-organization)
-3. [Testing](#testing)
-4. [Design & Best Practices](#design--best-practices)
-5. [Common Errors & Pitfalls](#common-errors--pitfalls)
-6. [Architectural Patterns](#architectural-patterns)
+1. [Directory Structure & Code Organization](#directory-structure--code-organization)
+1. [Testing](#testing)
+1. [Design & Best Practices](#design--best-practices)
+1. [Common Errors & Pitfalls](#common-errors--pitfalls)
+1. [Architectural Patterns](#architectural-patterns)
 
 ---
 
@@ -18,21 +18,25 @@ A complete guide to building TUI (Text User Interface) applications with Textual
 ### How Textual Applications Work
 
 **Event-Driven Architecture:**
-- When you call `app.run()`, Textual enters "application mode," taking control of the terminal
+
+- When you call `app.run()`, Textual enters "application mode," taking control of the
+    terminal
 - Uses an **asynchronous message queue system** where events are processed sequentially
 - Each App and Widget has its own message queue for handling events
 - Messages are dispatched to handler methods asynchronously
 - The system guarantees message handling even when handlers aren't immediately available
 
 **The DOM (Document Object Model):**
+
 - Textual implements a DOM-like structure where widgets form a tree hierarchy
 - Widgets can contain child widgets, similar to web browsers
 - Query and manipulate widgets using CSS selectors:
-  - `query_one()` - retrieves a single widget
-  - `query()` - returns a DOMQuery object (list-like) of matching widgets
-  - Supports refinement: `first()`, `last()`, `filter()`, `exclude()`
+    - `query_one()` - retrieves a single widget
+    - `query()` - returns a DOMQuery object (list-like) of matching widgets
+    - Supports refinement: `first()`, `last()`, `filter()`, `exclude()`
 
 **Event Bubbling:**
+
 - Events bubble up the DOM hierarchy by default
 - Input events propagate from child widgets to parents
 - Call `event.stop()` to halt propagation when a widget has handled an event
@@ -44,6 +48,7 @@ A complete guide to building TUI (Text User Interface) applications with Textual
 The foundation class serving as the entry point for all Textual applications.
 
 **Key Attributes:**
+
 - `CSS_PATH` - reference external .tcss files
 - `CSS` - inline styles
 - `TITLE` / `SUB_TITLE` - header information
@@ -52,6 +57,7 @@ The foundation class serving as the entry point for all Textual applications.
 - `MODES` - independent screen stacks for different contexts
 
 **Basic Example:**
+
 ```python
 from textual.app import App, ComposeResult
 from textual.widgets import Header, Footer, Button, Static
@@ -87,12 +93,14 @@ if __name__ == '__main__':
 Containers for widgets that occupy the entire terminal dimensions.
 
 **Key Points:**
+
 - Only one screen is active at any time
 - Textual auto-creates a default screen if you don't specify one
 - Screens function like mini-apps: support key bindings, compose methods, and CSS
 - Can be pushed, popped, and switched dynamically
 
 **Screen Stack Management:**
+
 ```python
 # Push screen onto stack (becomes active)
 self.push_screen('settings')
@@ -108,6 +116,7 @@ self.dismiss(result_data)
 ```
 
 **Modal Screens:**
+
 ```python
 from textual.screen import ModalScreen
 
@@ -139,6 +148,7 @@ def action_delete(self) -> None:
 ```
 
 **Modes - Multiple Screen Stacks:**
+
 ```python
 class MyApp(App):
     MODES = {
@@ -158,6 +168,7 @@ class MyApp(App):
 Reusable UI components managing rectangular screen regions.
 
 **Creating Custom Widgets:**
+
 ```python
 from textual.widget import Widget
 
@@ -168,6 +179,7 @@ class Hello(Widget):
 ```
 
 **The Static Widget:**
+
 - Caches render results for performance
 - Provides `update()` method for refreshing content without full redraws
 - Best for simple text display widgets
@@ -182,6 +194,7 @@ class StatusWidget(Static):
 ```
 
 **Widget Features:**
+
 ```python
 class CustomWidget(Widget):
     DEFAULT_CSS = """
@@ -209,6 +222,7 @@ class CustomWidget(Widget):
 Layout-organizing components for arranging widgets.
 
 **Built-in Containers:**
+
 - `Vertical` - stack widgets vertically
 - `Horizontal` - arrange widgets horizontally
 - `Grid` - grid-based layout
@@ -216,6 +230,7 @@ Layout-organizing components for arranging widgets.
 - `Container` - general-purpose container
 
 **Using Context Managers for Cleaner Composition:**
+
 ```python
 from textual.containers import Vertical, Horizontal
 
@@ -234,11 +249,13 @@ def compose(self) -> ComposeResult:
 **Philosophy:** CSS separates how your app looks from how it works.
 
 **Key Features:**
+
 - External `.tcss` files via `CSS_PATH` or inline with `CSS` class variable
 - Supports live editing with `textual run --dev my_app.py`
 - Changes reflect in terminal within milliseconds
 
 **Selectors:**
+
 ```css
 /* Type selector */
 Button {
@@ -275,6 +292,7 @@ Button:focus {
 ```
 
 **Combinators:**
+
 ```css
 /* Descendant - any nested descendant */
 #dialog Button {
@@ -282,12 +300,13 @@ Button:focus {
 }
 
 /* Child - only direct children */
-#sidebar > Button {
+#sidebar>Button {
     width: 100%;
 }
 ```
 
 **Advanced Features:**
+
 ```css
 /* CSS Variables */
 Screen {
@@ -323,6 +342,7 @@ Button {
 ```
 
 **Example TCSS File:**
+
 ```css
 /* app.tcss */
 Screen {
@@ -361,9 +381,11 @@ Button {
 
 ### Reactive System & Data Binding
 
-Reactive attributes are class-level attributes that automatically trigger UI updates when changed.
+Reactive attributes are class-level attributes that automatically trigger UI updates
+when changed.
 
 **Basic Usage:**
+
 ```python
 from textual.reactive import reactive
 from textual.widget import Widget
@@ -382,10 +404,12 @@ class Counter(Widget):
 **Key Features:**
 
 **1. Smart Refresh:**
+
 - Multiple changes trigger only one refresh for efficiency
 - Automatic calls to `render()` when reactive values change
 
 **2. Validation:**
+
 ```python
 class Counter(Widget):
     count = reactive(0)
@@ -396,6 +420,7 @@ class Counter(Widget):
 ```
 
 **3. Watch Methods:**
+
 ```python
 class Counter(Widget):
     count = reactive(0)
@@ -409,6 +434,7 @@ class Counter(Widget):
 ```
 
 **4. Computed Properties:**
+
 ```python
 class Calculator(Widget):
     count = reactive(0)
@@ -420,6 +446,7 @@ class Calculator(Widget):
 ```
 
 **5. Recompose:**
+
 ```python
 class ViewSwitcher(Widget):
     mode = reactive('list', recompose=True)
@@ -436,6 +463,7 @@ class ViewSwitcher(Widget):
 ```
 
 **6. Data Binding:**
+
 ```python
 class ParentWidget(Widget):
     value = reactive(0)
@@ -455,6 +483,7 @@ class ChildWidget(Widget):
 ```
 
 **Advanced Control:**
+
 ```python
 from textual.reactive import var
 
@@ -589,6 +618,7 @@ class ChildWidget(Widget):
 #### 2. CSS Organization
 
 **For Widgets:**
+
 - Use `DEFAULT_CSS` class variable to bundle styling with distributable widgets
 - CSS_PATH only available for App and Screen classes
 
@@ -605,6 +635,7 @@ class StatusBar(Widget):
 ```
 
 **For Apps:**
+
 - Keep CSS in external files for live editing during development
 - Organize by screens and major components
 
@@ -714,16 +745,19 @@ class UserPanel(Widget):
 ### Testing Framework Setup
 
 **Recommended Stack:**
+
 - **pytest** - testing framework
 - **pytest-asyncio** - async test support
 - **pytest-textual-snapshot** - visual regression testing (optional)
 
 **Installation:**
+
 ```bash
 pip install pytest pytest-asyncio pytest-textual-snapshot
 ```
 
 **pytest.ini configuration:**
+
 ```ini
 [pytest]
 asyncio_mode = auto
@@ -732,11 +766,13 @@ asyncio_mode = auto
 ### Core Testing Pattern
 
 **The `run_test()` Context Manager:**
+
 - Runs app in "headless" mode (no terminal rendering)
 - Returns `Pilot` object for simulating user interactions
 - Maintains normal app behavior for assertions
 
 **Basic Test Example:**
+
 ```python
 import pytest
 from my_app import MyApp
@@ -760,6 +796,7 @@ async def test_button_click():
 ### Pilot Methods for Simulation
 
 **Keyboard Input:**
+
 ```python
 # Single key press
 await pilot.press('enter')
@@ -776,6 +813,7 @@ await pilot.press('tab', 'down', 'up', 'escape', 'pagedown')
 ```
 
 **Mouse Interaction:**
+
 ```python
 # Click by selector
 await pilot.click('#my-button')
@@ -795,6 +833,7 @@ await pilot.click('#item', ctrl=True)
 ```
 
 **Screen Manipulation:**
+
 ```python
 # Custom terminal size
 async with app.run_test(size=(80, 24)) as pilot:
@@ -803,6 +842,7 @@ async with app.run_test(size=(80, 24)) as pilot:
 ```
 
 **Async Handling:**
+
 ```python
 # Wait for pending messages to process
 await pilot.pause()
@@ -894,6 +934,7 @@ async def test_screen_switching():
 **Purpose:** Visual regression testing through SVG screenshots.
 
 **Basic Usage:**
+
 ```python
 async def test_ui_appearance(snap_compare):
     """Test that UI matches expected appearance."""
@@ -901,6 +942,7 @@ async def test_ui_appearance(snap_compare):
 ```
 
 **Advanced Snapshot Testing:**
+
 ```python
 async def test_after_interaction(snap_compare):
     """Test UI appearance after user interaction."""
@@ -912,6 +954,7 @@ async def test_after_interaction(snap_compare):
 ```
 
 **Updating Snapshots:**
+
 ```bash
 # Only update after visually confirming output is correct!
 pytest --snapshot-update
@@ -920,6 +963,7 @@ pytest --snapshot-update
 ### Testing Best Practices
 
 **1. Always Use `await pilot.pause()`:**
+
 ```python
 # WRONG - race condition
 await pilot.click('#button')
@@ -932,6 +976,7 @@ assert app.query_one('#status').text == 'Done'
 ```
 
 **2. Query Widgets for Assertions:**
+
 ```python
 # Get specific widget by ID
 result = app.query_one('#result', Static)
@@ -951,6 +996,7 @@ assert widget.disabled is False
 ```
 
 **3. Test Reactive Behavior:**
+
 ```python
 async def test_reactive_updates():
     app = MyApp()
@@ -967,6 +1013,7 @@ async def test_reactive_updates():
 ```
 
 **4. Test Custom Messages:**
+
 ```python
 async def test_custom_message():
     app = MyApp()
@@ -981,6 +1028,7 @@ async def test_custom_message():
 ```
 
 **5. Test with Different Terminal Sizes:**
+
 ```python
 @pytest.mark.asyncio
 async def test_responsive_layout():
@@ -1017,6 +1065,7 @@ async def test_responsive_layout():
 - This creates a stable layout foundation
 
 **Example:**
+
 ```python
 def compose(self) -> ComposeResult:
     # 1. Fixed elements first
@@ -1057,17 +1106,21 @@ def compose(self) -> ComposeResult:
 
 ```css
 #content {
-    width: 1fr;   /* Fill available width */
-    height: 1fr;  /* Fill available height */
+    width: 1fr;
+    /* Fill available width */
+    height: 1fr;
+    /* Fill available height */
 }
 
 /* Split area into proportional sections */
 #left-panel {
-    width: 1fr;   /* Takes 1 part */
+    width: 1fr;
+    /* Takes 1 part */
 }
 
 #right-panel {
-    width: 2fr;   /* Takes 2 parts (twice as wide) */
+    width: 2fr;
+    /* Takes 2 parts (twice as wide) */
 }
 ```
 
@@ -1094,6 +1147,7 @@ def compose(self) -> ComposeResult:
 #### Centering UI Elements
 
 **Single Widget:**
+
 ```css
 Screen {
     align: center middle;
@@ -1106,15 +1160,19 @@ Screen {
 ```
 
 **Multi-line Text:**
+
 ```css
 #widget {
     width: 40;
-    text-align: center;           /* Center each line */
-    content-align: center middle; /* Center content block */
+    text-align: center;
+    /* Center each line */
+    content-align: center middle;
+    /* Center content block */
 }
 ```
 
 **Multiple Independent Centered Widgets:**
+
 ```python
 from textual.containers import Center
 
@@ -1131,22 +1189,27 @@ def compose(self) -> ComposeResult:
 ```css
 #container {
     layout: grid;
-    grid-size: 3 2;           /* 3 columns, 2 rows */
+    grid-size: 3 2;
+    /* 3 columns, 2 rows */
     grid-columns: 1fr 2fr 1fr;
     grid-rows: auto auto;
-    grid-gutter: 1 2;         /* vertical horizontal spacing */
+    grid-gutter: 1 2;
+    /* vertical horizontal spacing */
 }
 
 #wide-widget {
-    column-span: 2;           /* Span multiple columns */
+    column-span: 2;
+    /* Span multiple columns */
 }
 
 #tall-widget {
-    row-span: 2;              /* Span multiple rows */
+    row-span: 2;
+    /* Span multiple rows */
 }
 ```
 
 **Example:**
+
 ```python
 from textual.containers import Grid
 
@@ -1166,6 +1229,7 @@ def compose(self) -> ComposeResult:
 #### 11 Base Colors Generate Complete Palette
 
 **Semantic Color Roles:**
+
 - `$primary` - primary branding color
 - `$secondary` - alternative branding
 - `$warning` - warning status
@@ -1180,16 +1244,19 @@ def compose(self) -> ComposeResult:
 
 **Auto-generated Shades:**
 Each color gets 3 light + 3 dark variants:
+
 - `-darken-1`, `-darken-2`, `-darken-3`
 - `-lighten-1`, `-lighten-2`, `-lighten-3`
 - `-muted` - desaturated variant for secondary areas
 
 **Text Colors with Legibility Guarantees:**
+
 - `$text` - auto-adjusts to light/dark based on background
 - `$text-muted` - secondary information
 - `$text-disabled` - non-interactive elements
 
 **Best Practices:**
+
 ```css
 /* GOOD - semantic colors */
 #header {
@@ -1208,7 +1275,8 @@ Each color gets 3 light + 3 dark variants:
 
 /* AVOID - hardcoded colors */
 #header {
-    background: #3498db;  /* What does this represent? */
+    background: #3498db;
+    /* What does this represent? */
 }
 ```
 
@@ -1277,6 +1345,7 @@ class StatusDisplay(Static):
 ### Accessibility Features
 
 **Built-in Accessibility:**
+
 - Screen reader integration
 - Monochrome mode
 - High-contrast themes
@@ -1284,6 +1353,7 @@ class StatusDisplay(Static):
 - Full keyboard navigation support
 
 **Keyboard Navigation Best Practices:**
+
 ```python
 class MyWidget(Widget):
     can_focus = True
@@ -1301,6 +1371,7 @@ class MyWidget(Widget):
 ```
 
 **Focus Management:**
+
 ```python
 # Make widget focusable
 widget.can_focus = True
@@ -1321,6 +1392,7 @@ if self.has_focus:
 ### Responsive Design Patterns
 
 **Terminal Size Adaptation:**
+
 ```python
 from textual import events
 
@@ -1335,6 +1407,7 @@ class ResponsiveWidget(Widget):
 ```
 
 **CSS for Different Modes:**
+
 ```css
 /* Base styles */
 #sidebar {
@@ -1375,6 +1448,7 @@ async def on_button_pressed(self):
 ```
 
 Many Textual methods are async and must be awaited:
+
 - `mount()`, `unmount()`, `remove()`
 - `push_screen()`, `pop_screen()`, `switch_screen()`
 - Any method that returns a coroutine
@@ -1423,9 +1497,21 @@ def on_mount(self):
 
 ```css
 /* Specificity: ID (100) > Class (10) > Type (1) */
-Button { background: red; }        /* Specificity: 1 */
-.primary { background: blue; }     /* Specificity: 10 */
-#submit { background: green; }     /* Specificity: 100 */
+Button {
+    background: red;
+}
+
+/* Specificity: 1 */
+.primary {
+    background: blue;
+}
+
+/* Specificity: 10 */
+#submit {
+    background: green;
+}
+
+/* Specificity: 100 */
 
 /* #submit wins even if Button rule comes after */
 ```
@@ -1490,7 +1576,8 @@ async def on_button_pressed(self):
 - Multi-codepoint characters (like flags) render unpredictably
 - Width calculations can be incorrect
 
-**Best Practice:** Stick to Unicode 9.0 for maximum compatibility, or test thoroughly on target terminals.
+**Best Practice:** Stick to Unicode 9.0 for maximum compatibility, or test thoroughly on
+target terminals.
 
 ### Anti-Patterns to Avoid
 
@@ -1591,16 +1678,19 @@ class MyWidget(Widget):
 #### 1. Development Console
 
 **Terminal 1 - Start console:**
+
 ```bash
 textual console
 ```
 
 **Terminal 2 - Run app with dev mode:**
+
 ```bash
 textual run --dev my_app.py
 ```
 
 **In your code:**
+
 ```python
 from textual import log
 
@@ -1612,6 +1702,7 @@ def on_button_pressed(self):
 ```
 
 **Console Options:**
+
 - `-v` - increase verbosity (show events)
 - `-x EVENT` - exclude specific message types
 - `--port 7777` - custom port
@@ -1682,12 +1773,14 @@ async def on_button_pressed(self):
 #### Simple App Pattern
 
 Best for:
+
 - Prototyping or proof-of-concept
 - Single-purpose tools (< 500 lines)
 - No complex state management
 - Limited user interaction flows
 
 **Example:**
+
 ```python
 # simple_app.py
 from textual.app import App, ComposeResult
@@ -1738,6 +1831,7 @@ if __name__ == '__main__':
 #### Complex App Pattern
 
 Best for:
+
 - Production applications
 - Multiple screens/views
 - External API integration
@@ -1745,6 +1839,7 @@ Best for:
 - Long-term maintenance
 
 **Structure:**
+
 ```python
 # app.py
 from textual.app import App, ComposeResult
@@ -1829,12 +1924,14 @@ class ContentPanel(Widget):
 > "Build compound widgets by combining simpler ones"
 
 **Why?**
+
 - More flexible and reusable
 - Easier to test individual components
 - Follows "has-a" relationships naturally
 - Reduces coupling
 
 **Example:**
+
 ```python
 # GOOD - Composition
 class UserCard(Widget):
@@ -1879,15 +1976,18 @@ class ActionButtons(Widget):
 #### Use Inheritance Sparingly
 
 **When to use inheritance:**
+
 - Implementing framework integration (extending `Widget`, `Screen`, etc.)
 - Creating widget variants with different default behavior
 - Following "is-a" relationships
 
 **When NOT to use inheritance:**
+
 - Deep inheritance chains (> 2 levels)
 - Just to share code (use composition or mixins instead)
 
 **Example:**
+
 ```python
 # GOOD - Shallow inheritance for framework integration
 class CustomButton(Button):
@@ -2268,13 +2368,16 @@ class Screen2(Screen):
 
 ## Conclusion
 
-This guide covers the essential concepts, patterns, and best practices for building maintainable TUI applications with Textual. Key takeaways:
+This guide covers the essential concepts, patterns, and best practices for building
+maintainable TUI applications with Textual.
+Key takeaways:
 
 1. **Architecture**: Event-driven with reactive programming
-2. **Organization**: Separate UI from business logic, prefer composition
-3. **Testing**: Use pytest with Pilot for simulation
-4. **Design**: Sketch first, work outside-in, use semantic colors
-5. **Performance**: Cache aggressively, use immutable objects, target 60fps
-6. **Maintainability**: Keep widgets focused, use type hints, document complex code
+1. **Organization**: Separate UI from business logic, prefer composition
+1. **Testing**: Use pytest with Pilot for simulation
+1. **Design**: Sketch first, work outside-in, use semantic colors
+1. **Performance**: Cache aggressively, use immutable objects, target 60fps
+1. **Maintainability**: Keep widgets focused, use type hints, document complex code
 
-For more information, visit the [official Textual documentation](https://textual.textualize.io).
+For more information, visit the
+[official Textual documentation](https://textual.textualize.io).

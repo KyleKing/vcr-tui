@@ -1,6 +1,7 @@
 # hk Reference Documentation
 
-This document provides comprehensive reference information for hk configuration and usage.
+This document provides comprehensive reference information for hk configuration and
+usage.
 
 ## Complete Configuration Schema
 
@@ -174,12 +175,14 @@ hooks {
 ### Language-Specific Linters
 
 **JavaScript/TypeScript:**
+
 - `prettier` - Code formatter
 - `eslint` - Linter and fixer
 - `biome` - Fast formatter and linter
 - `oxlint` - Extremely fast linter
 
 **Python:**
+
 - `black` - Code formatter
 - `ruff` - Fast linter and formatter
 - `pylint` - Comprehensive linter
@@ -187,22 +190,27 @@ hooks {
 - `isort` - Import sorter
 
 **Rust:**
+
 - `rustfmt` - Code formatter
 - `clippy` - Linter
 
 **Go:**
+
 - `gofmt` - Code formatter
 - `golangci-lint` - Meta-linter
 
 **Shell:**
+
 - `shellcheck` - Shell script linter
 - `shfmt` - Shell formatter
 
 **Infrastructure:**
+
 - `terraform-fmt` - Terraform formatter
 - `actionlint` - GitHub Actions linter
 
 **General:**
+
 - `typos` - Spell checker
 - `markdownlint` - Markdown linter
 - `yamllint` - YAML linter
@@ -701,7 +709,8 @@ hk check --log-level debug
 
 ## Version Compatibility
 
-This documentation is for hk v1.20.0. Check the package URL in your `hk.pkl` to ensure version compatibility:
+This documentation is for hk v1.20.0. Check the package URL in your `hk.pkl` to ensure
+version compatibility:
 
 ```pkl
 amends "package://github.com/jdx/hk/releases/download/v1.20.0/hk@1.20.0#/Config.pkl"

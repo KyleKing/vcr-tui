@@ -28,13 +28,16 @@ Open the TUI on a directory of cassettes:
 vcr-tui path/to/cassettes
 ```
 
-Inside it, press `?` for the list of keys. The
+Inside it, press `?` for the list of keys.
+The
 [project README](https://github.com/kyleking/vcr-tui#usage) describes what each
 one does.
 
-The same directory is browsable from the shell. `files` lists what the active
+The same directory is browsable from the shell.
+`files` lists what the active
 channel matches, `keys` lists the key paths inside one file, `preview` renders
-a file or a single key, and `channels` lists what is configured. `FILE` is a
+a file or a single key, and `channels` lists what is configured.
+`FILE` is a
 path from the current directory rather than from `DIRECTORY`, which defaults
 to the current directory:
 
@@ -43,7 +46,7 @@ vcr-tui files
 vcr-tui path/to/cassettes files
 vcr-tui path/to/cassettes keys path/to/cassettes/example_api.yaml
 vcr-tui path/to/cassettes preview path/to/cassettes/example_api.yaml \
-  -k 'interactions[0].response.body.string'
+    -k 'interactions[0].response.body.string'
 vcr-tui path/to/cassettes channels
 ```
 
@@ -62,11 +65,14 @@ For more example code, see the [scripts] directory or the [tests].
 
 ## Project Status
 
-See the `Open Issues` and/or the [CODE_TAG_SUMMARY]. For release history, see the [CHANGELOG].
+See the `Open Issues` and/or the [CODE_TAG_SUMMARY].
+For release history, see the [CHANGELOG].
 
 ## Contributing
 
-We welcome pull requests! For your pull request to be accepted smoothly, we suggest that you first open a GitHub issue to discuss your idea. For resources on getting started with the code base, see the below documentation:
+We welcome pull requests! For your pull request to be accepted smoothly, we suggest that
+you first open a GitHub issue to discuss your idea.
+For resources on getting started with the code base, see the below documentation:
 
 - [DEVELOPER_GUIDE]
 - [STYLE_GUIDE]
@@ -77,11 +83,14 @@ We follow the [Contributor Covenant Code of Conduct][contributor-covenant].
 
 ### Open Source Status
 
-We try to reasonably meet most aspects of the "OpenSSF scorecard" from [Open Source Insights](https://deps.dev/pypi/vcr-tui)
+We try to reasonably meet most aspects of the "OpenSSF scorecard" from
+[Open Source Insights](https://deps.dev/pypi/vcr-tui)
 
 ## Responsible Disclosure
 
-If you have any security issue to report, please contact the project maintainers privately. You can reach us at [dev.act.kyle@gmail.com](mailto:dev.act.kyle@gmail.com).
+If you have any security issue to report, please contact the project maintainers
+privately.
+You can reach us at [dev.act.kyle@gmail.com](mailto:dev.act.kyle@gmail.com).
 
 ## License
 

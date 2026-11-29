@@ -1,10 +1,12 @@
 # Skill Sync
 
-Syncs Claude Skills with other AI coding tools (Cursor, GitHub Copilot, Continue.dev, etc.) to create unified knowledge bases.
+Syncs Claude Skills with other AI coding tools (Cursor, GitHub Copilot, Continue.dev,
+etc.) to create unified knowledge bases.
 
 ## Purpose
 
 This meta-skill provides expertise in:
+
 - Creating .cursorrules files that reference skills
 - Integrating skills with multiple AI tools
 - Maintaining consistency across assistants
@@ -14,6 +16,7 @@ This meta-skill provides expertise in:
 ## When to Use
 
 Ask Claude to use this skill when you:
+
 - Want to use skills with Cursor or other AI tools
 - Need to create a .cursorrules file
 - Want unified AI context across tools
@@ -23,6 +26,7 @@ Ask Claude to use this skill when you:
 ## Key Features
 
 ### Cross-Tool Integration
+
 - Cursor (.cursorrules)
 - GitHub Copilot (context docs)
 - Continue.dev (config.json)
@@ -30,11 +34,13 @@ Ask Claude to use this skill when you:
 - Other AI coding assistants
 
 ### Sync Strategies
+
 - **Reference-based**: Point to skills (recommended)
 - **Summary-based**: Condensed versions
 - **Shared docs**: Central documentation
 
 ### Automation
+
 - Scripts to generate configs
 - Git hooks for auto-sync
 - Version tracking
@@ -43,12 +49,14 @@ Ask Claude to use this skill when you:
 ## Quick Start
 
 **Create .cursorrules:**
+
 ```
 User: "Create a .cursorrules file that references my skills"
 Claude: [Uses skill-sync to generate appropriate config]
 ```
 
 **Sync with multiple tools:**
+
 ```
 User: "How do I share these skills with Cursor and Copilot?"
 Claude: [Provides tool-specific integration strategies]
