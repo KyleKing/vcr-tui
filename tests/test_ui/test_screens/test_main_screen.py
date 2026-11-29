@@ -12,6 +12,7 @@ from textual.widgets._header import HeaderTitle
 
 from vcr_tui.app import VCRTUIApp
 from vcr_tui.config.defaults import get_default_config
+from vcr_tui.ui.screens.help_screen import HelpScreen
 from vcr_tui.ui.screens.main_screen import MainScreen
 from vcr_tui.ui.widgets import FileListWidget, PreviewPanelWidget, YAMLViewerWidget
 
@@ -53,8 +54,8 @@ async def test_filter_narrows_list_and_escape_restores(tmp_path: Path) -> None:
         assert screen.focused is file_list
 
 
-async def test_escape_without_filter_leaves_focus_untouched(tmp_path: Path) -> None:
-    """Escape with no filter set must not steal focus from other widgets."""
+async def test_escape_backs_out_one_layer_at_a_time_without_quitting(tmp_path: Path) -> None:
+    """Key help closes without quitting; escape then leaves the content pane, then idles."""
     directory = tmp_path / 'cassettes'
     shutil.copytree(CASSETTES, directory)
 
@@ -72,9 +73,24 @@ async def test_escape_without_filter_leaves_focus_untouched(tmp_path: Path) -> N
         interaction_list = screen.query_one('#interaction-list')
         assert screen.focused is interaction_list
 
+        for close_key in ('?', 'escape', 'q'):
+            await pilot.press('?')
+            await pilot.pause()
+            assert isinstance(pilot.app.screen, HelpScreen)
+            await pilot.press(close_key)
+            await pilot.pause()
+            assert pilot.app.screen is screen
+            assert screen.focused is interaction_list
+
         await pilot.press('escape')
         await pilot.pause()
-        assert screen.focused is interaction_list
+        assert screen.focused is file_list
+
+        await pilot.press('escape')
+        await pilot.pause()
+        assert screen.focused is file_list
+        assert pilot.app.screen is screen
+        assert pilot.app.is_running
 
 
 async def test_filter_with_viewer_focused_targets_keys(tmp_path: Path) -> None:

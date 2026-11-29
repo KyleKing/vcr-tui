@@ -75,3 +75,16 @@ Screen {
     height: 1fr;
     padding: 0 1;
 }
+
+HelpScreen {
+    align: center middle;
+}
+
+#help-scroll {
+    width: 48;
+    height: auto;
+    max-height: 100%;
+    border: heavy $primary;
+    background: $surface;
+    padding: 0 1;
+}

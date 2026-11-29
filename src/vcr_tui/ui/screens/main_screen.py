@@ -5,7 +5,7 @@
 from pathlib import Path
 from typing import ClassVar
 
-from textual import events, work
+from textual import work
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
@@ -21,6 +21,7 @@ from vcr_tui.preview.git_source import GitError
 from vcr_tui.preview.yaml_parser import LoadError
 from vcr_tui.ui.screens.audit_screen import AuditScreen
 from vcr_tui.ui.screens.diff_screen import DiffScreen
+from vcr_tui.ui.screens.help_screen import HelpScreen
 from vcr_tui.ui.widgets import (
     FileListWidget,
     FileSelected,
@@ -31,6 +32,7 @@ from vcr_tui.ui.widgets import (
     PreviewPanelWidget,
     YAMLViewerWidget,
 )
+from vcr_tui.ui.widgets.vim_list import VimOptionList
 
 MIN_CHANNELS_TO_CYCLE = 2
 
@@ -81,11 +83,13 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
     # do not override them with a bare 'focus_next' action — that action does not
     # exist on Screen and Tab silently stops moving focus.
     BINDINGS: ClassVar[list[Binding]] = [
+        Binding('question_mark', 'help', 'Help', key_display='?'),
+        Binding('escape', 'back', 'Back', show=False, key_display='esc'),
         Binding('q', 'quit', 'Quit'),
         Binding('r', 'reload_files', 'Rescan'),
         Binding('/', 'filter_panes', 'Filter'),
         Binding('y', 'copy', 'Copy', show=False),
-        Binding('c', 'cycle_channel', 'Cycle channel'),
+        Binding('c', 'cycle_channel', 'Channel'),
         Binding('v', 'toggle_view', 'Requests/raw'),
         Binding('a', 'audit', 'Audit'),
         Binding('d', 'diff', 'Diff vs HEAD'),
@@ -246,15 +250,17 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
             self._set_filter(event.value)
             self._filtered_pane().focus()
 
-    def on_key(self, event: events.Key) -> None:
-        """Clear the filter on escape when a filter is active."""
-        if event.key != 'escape':
-            return
-        pane = self._filtered_pane()
-        input_focused = self.focused is not None and self.focused.id == self.FILTER_INPUT_ID
-        if input_focused or pane.filter is not None:
-            event.stop()
+    def action_help(self) -> None:
+        """Open the key list."""
+        self.app.push_screen(HelpScreen([*VimOptionList.BINDINGS, *self.BINDINGS]))
+
+    def action_back(self) -> None:
+        """Clear a filter, else leave the content pane for the file list. Never quits."""
+        focused_id = self.focused.id if self.focused is not None else None
+        if focused_id == self.FILTER_INPUT_ID or self._filtered_pane().filter is not None:
             self._clear_filter()
+        elif focused_id in {'interaction-list', 'yaml-viewer'}:
+            self.query_one('#file-list').focus()
 
     def _filtered_pane(self) -> FileListWidget | YAMLViewerWidget | InteractionListWidget:
         if self._filter_target == self.KEYS_PANE:
