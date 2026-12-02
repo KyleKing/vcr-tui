@@ -43,7 +43,6 @@ pip-delete-this-directory.txt
 # Unit test / coverage reports
 htmlcov/
 .tox/
-.nox/
 .coverage
 .coverage.*
 .cache
@@ -235,6 +234,13 @@ coverage.json
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Custom Rules
+
+# vale sync target
+.vale/styles
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Project Rules (the template never edits below this line)
+# ----------------------------------------------------------------------------------------------------------------------
 
 # wavez runtime state. Wavez.pkl is deliberately tracked: .wavez.pkl amends it,
 # so anything evaluating the config needs it on disk.

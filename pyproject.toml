@@ -4,16 +4,23 @@ requires = ["uv_build>=0.9.26,<2.0"]
 
 [dependency-groups]
 dev = [
-  "calcipy[recommended]>=6.1.0rc1",
   "pyright[nodejs]>=1.1.414",
   "pytest-asyncio>=0.26.0",
   "pytest-textual-snapshot>=1.0.0",
   "pytest>=8.0.0",
 ]
+# Template-owned: `copier update` rewrites this group.
+# Add project dependencies to `dev` above or to `[project].dependencies`.
+# Keep these comments so project edits above merge cleanly.
+template = [
+  "calcipy[recommended]>=6.0.1",
+  "corallium>=2.2.0",
+  "pyright>=1.1.414",
+]
 
 [project]
 authors = [
-  {email = "dev.act.kyle@gmail.com", name = "Kyle King"},
+  { email = "dev.act.kyle@gmail.com", name = "Kyle King" },
 ]
 classifiers = [
   "Development Status :: 1 - Planning",
@@ -37,7 +44,7 @@ license = "MIT"
 maintainers = []
 name = "vcr_tui"
 readme = "README.md"
-requires-python = ">=3.11.0"
+requires-python = ">=3.11.5"
 version = "0.1.0"
 
 [project.scripts]
@@ -85,6 +92,7 @@ testpaths = ["tests"]
 # Docs: https://github.com/charliermarsh/ruff
 # Tip: uv run ruff rule unused-noqa
 line-length = 100
+required-version = ">=0.17.6,<0.18.0"
 target-version = 'py311'
 
 [tool.ruff.format]
@@ -158,7 +166,7 @@ known-first-party = ['vcr_tui']
   'import-private-name', # Private name import `_<>` from external module
   'magic-value-comparison', # Magic value used in comparison
   'missing-return-type-private-function', # Missing return type annotation for private function `test_make_diffable`
-  'missing-return-type-undocumented-public-function', # Missing return type annotation for public function
+  'missing-return-type-public-function', # Missing return type annotation for public function
   'missing-type-function-argument', # Missing type annotation for function argument
   'no-self-use', # pytest classes group tests rather than carry state
   'private-member-access', # a test reaching a private name is testing it
@@ -183,7 +191,7 @@ in_place = true
 trailing_comma_inline_array = true
 
 [tool.uv]
-default-groups = ["dev"]
+default-groups = ["dev", "template"]
 required-version = ">=0.9.0"
 
 [tool.uv.build-backend]
