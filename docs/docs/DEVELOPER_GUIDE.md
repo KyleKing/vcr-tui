@@ -19,6 +19,8 @@ uv run calcipy
 ./run lint.fix test
 ```
 
+Write `docs/docs/CODE_TAG_SUMMARY.md` (gitignored, built by the docs workflow) with `./run tags`.
+
 ### Maintenance
 
 Upgrade dependencies with:

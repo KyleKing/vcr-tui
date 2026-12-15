@@ -5,4 +5,4 @@ from pprint import pprint
 
 from vcr_tui import VCRTUIApp
 
-pprint(locals())  # ruff:ignore[p-print]
+pprint(locals())  # ruff:ignore[pprint]
