@@ -19,7 +19,8 @@ from vcr_tui.preview.amber import AmberSnapshot
 from vcr_tui.preview.audit import AuditReport, audit
 from vcr_tui.preview.diff import FileDiff
 from vcr_tui.preview.git_source import GitError
-from vcr_tui.preview.yaml_parser import LoadError, YAMLKey
+from vcr_tui.preview.types import YAMLKey
+from vcr_tui.preview.yaml_parser import LoadError
 from vcr_tui.ui.screens.audit_screen import AuditScreen
 from vcr_tui.ui.screens.diff_screen import DiffScreen
 from vcr_tui.ui.screens.help_screen import HelpScreen
