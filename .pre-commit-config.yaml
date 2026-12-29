@@ -42,7 +42,7 @@ repos:
       - id: trailing-whitespace
         exclude: __snapshots__/.*\.ambr
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.17.0
+    rev: v4.21.1
     hooks:
       - id: commitizen
   - repo: https://github.com/executablebooks/mdformat
@@ -56,7 +56,7 @@ repos:
         exclude: _.+\.md|CHANGELOG\.md|CODE_TAG_SUMMARY\.md
         stages: ["pre-commit"]
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
         args: [--severity=warning]
@@ -74,10 +74,10 @@ repos:
         types_or: [css, html, javascript, json, shell, yaml]
         stages: ["pre-commit"]
   - repo: https://github.com/pappasam/toml-sort
-    rev: v0.24.4
+    rev: v0.26.0
     hooks:
       - id: toml-sort-fix
-        exclude: uv\.lock
+        exclude: uv\.lock|zensical\.toml
         stages: ["pre-commit"]
   - repo: local
     hooks:
@@ -96,11 +96,10 @@ repos:
         require_serial: true
         stages: ["pre-commit"]
         types: [python]
-      - id: tags
-        description: "Create a `CODE_TAG_SUMMARY.md` with a table for TODO- and FIXME-style code comments"
-        entry: uv run calcipy-tags tags
+      - id: owner-main-only
+        always_run: true
+        entry: sh scripts/owner-main-only.sh
         language: system
-        name: Tags
+        name: Owner Main Only
         pass_filenames: false
-        require_serial: true
-        stages: ["pre-push"]
+        stages: ["pre-commit"]

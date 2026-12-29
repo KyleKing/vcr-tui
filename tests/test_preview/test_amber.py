@@ -15,7 +15,7 @@ from vcr_tui.preview.amber import (
     is_amber_path,
     parse_amber,
 )
-from vcr_tui.preview.diff import diff_snapshots, diffs_to_dict, render_diffs
+from vcr_tui.preview.diff import SnapshotChange, diff_snapshots, diffs_to_dict, render_diffs
 from vcr_tui.preview.engine import PreviewEngine
 
 FIXTURES = Path(__file__).parents[2] / 'fixtures' / 'snapshots'
@@ -172,5 +172,7 @@ class TestEngine:
 
         (diff,) = all_channels
         assert diff.path.name == 'test_api.ambr'
-        assert [c.name for c in diff.changed] == ['test_a']
+        (change,) = diff.changed
+        assert isinstance(change, SnapshotChange)
+        assert change.name == 'test_a'
         assert vcr_only == []

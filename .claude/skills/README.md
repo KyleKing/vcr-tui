@@ -1,10 +1,12 @@
 # Claude Skills - Project Knowledge Base
 
-This directory contains **Claude Skills** - specialized knowledge modules that provide expert guidance for development.
+This directory contains **Claude Skills** - specialized knowledge modules that provide
+expert guidance for development.
 
 ## What are Claude Skills?
 
 Claude Skills are domain-specific knowledge bases that:
+
 - Provide expert-level guidance on frameworks, tools, and patterns
 - Are automatically invoked by Claude Code when relevant
 - Maintain consistent, comprehensive project knowledge
@@ -14,9 +16,11 @@ Claude Skills are domain-specific knowledge bases that:
 ## Skills in This Project
 
 ### 🎨 Textual TUI Framework
+
 **Location:** `textual/`
 
 Comprehensive guidance for building terminal user interfaces with Textual:
+
 - Core concepts and architecture
 - Widget patterns and composition
 - Reactive programming
@@ -25,6 +29,7 @@ Comprehensive guidance for building terminal user interfaces with Textual:
 - Common pitfalls and solutions
 
 **Files:**
+
 - `SKILL.md` - Main skill with triggers and overview
 - `quick-reference.md` - Cheat sheets and templates
 - `guide.md` - Comprehensive architectural guide
@@ -35,9 +40,11 @@ Comprehensive guidance for building terminal user interfaces with Textual:
 ---
 
 ### 🪝 Git Hooks (hk)
+
 **Location:** `hk/`
 
 Git hook management with the hk tool:
+
 - Installation and setup
 - Configuration patterns
 - Built-in linters
@@ -45,6 +52,7 @@ Git hook management with the hk tool:
 - Integration with mise
 
 **Files:**
+
 - `SKILL.md` - Main skill definition
 - `reference.md` - Detailed configuration reference
 - `examples.md` - Configuration examples
@@ -54,9 +62,11 @@ Git hook management with the hk tool:
 ---
 
 ### 🛠️ Skill Manager (Meta-Skill)
+
 **Location:** `skill-manager/`
 
 Manages the lifecycle of Claude Skills:
+
 - Creating new skills
 - Updating existing skills
 - Maintaining quality
@@ -64,6 +74,7 @@ Manages the lifecycle of Claude Skills:
 - Best practices
 
 **Files:**
+
 - `SKILL.md` - Complete skill management guide
 - `README.md` - Quick overview
 
@@ -72,9 +83,11 @@ Manages the lifecycle of Claude Skills:
 ---
 
 ### 📊 Skill Analyzer (Meta-Skill)
+
 **Location:** `skill-analyzer/`
 
 Analyzes codebases to identify needed skills:
+
 - Framework and tool detection
 - Pattern recognition
 - Gap analysis
@@ -82,6 +95,7 @@ Analyzes codebases to identify needed skills:
 - Impact/effort scoring
 
 **Files:**
+
 - `SKILL.md` - Analysis framework and methods
 - `README.md` - Quick overview
 
@@ -90,9 +104,11 @@ Analyzes codebases to identify needed skills:
 ---
 
 ### 🔄 Skill Sync (Meta-Skill)
+
 **Location:** `skill-sync/`
 
 Syncs skills with other AI coding tools:
+
 - Cursor (.cursorrules)
 - GitHub Copilot
 - Continue.dev
@@ -100,10 +116,12 @@ Syncs skills with other AI coding tools:
 - Automated synchronization
 
 **Files:**
+
 - `SKILL.md` - Sync strategies and implementation
 - `README.md` - Quick overview
 
-**Invoke when:** Sharing skills with Cursor/Copilot, creating .cursorrules, unified AI context
+**Invoke when:** Sharing skills with Cursor/Copilot, creating .cursorrules, unified AI
+context
 
 ---
 
@@ -111,7 +129,8 @@ Syncs skills with other AI coding tools:
 
 ### Automatic Invocation
 
-Claude Code automatically loads skills based on the `description` field in each `SKILL.md`:
+Claude Code automatically loads skills based on the `description` field in each
+`SKILL.md`:
 
 ```yaml
 ---
@@ -178,20 +197,23 @@ Skills can be shared with Cursor, GitHub Copilot, and other AI assistants.
 ### Quick Start
 
 1. **Identify the need** (or use skill-analyzer)
-   ```
-   "What skills should I create for this project?"
-   ```
 
-2. **Create the skill** (use skill-manager)
-   ```
-   "Create a skill for pytest testing patterns"
-   ```
+    ```
+    "What skills should I create for this project?"
+    ```
 
-3. **Test invocation**
-   ```
-   "How do I write a pytest fixture?"
-   (Verify skill is invoked)
-   ```
+1. **Create the skill** (use skill-manager)
+
+    ```
+    "Create a skill for pytest testing patterns"
+    ```
+
+1. **Test invocation**
+
+    ```
+    "How do I write a pytest fixture?"
+    (Verify skill is invoked)
+    ```
 
 ### Manual Creation
 
@@ -265,6 +287,7 @@ Full details: `.claude/skills/textual/`
 ### GitHub Copilot
 
 Copilot learns from:
+
 - Code patterns in the repository
 - Comments and docstrings
 - README and documentation
@@ -276,10 +299,14 @@ Configure to reference skills:
 
 ```json
 {
-  "contextProviders": [{
-    "name": "skills",
-    "patterns": [".claude/skills/*/SKILL.md"]
-  }]
+  "contextProviders": [
+    {
+      "name": "skills",
+      "patterns": [
+        ".claude/skills/*/SKILL.md"
+      ]
+    }
+  ]
 }
 ```
 
@@ -290,6 +317,7 @@ Configure to reference skills:
 ### Content Guidelines
 
 **Do:**
+
 - ✅ Keep triggers specific and comprehensive
 - ✅ Provide working code examples
 - ✅ Include common pitfalls
@@ -298,6 +326,7 @@ Configure to reference skills:
 - ✅ Test all examples
 
 **Don't:**
+
 - ❌ Copy entire documentation sites
 - ❌ Include untested code
 - ❌ Make skills too broad
@@ -336,12 +365,14 @@ Configure to reference skills:
 ### Skill Not Invoking
 
 **Check:**
+
 1. Frontmatter format correct?
-2. Description includes trigger keywords?
-3. File named `SKILL.md` (uppercase)?
-4. File in `.claude/skills/<name>/` directory?
+1. Description includes trigger keywords?
+1. File named `SKILL.md` (uppercase)?
+1. File in `.claude/skills/<name>/` directory?
 
 **Fix:**
+
 ```bash
 # Verify structure
 ls -la .claude/skills/<skill-name>/SKILL.md
@@ -353,10 +384,11 @@ head -10 .claude/skills/<skill-name>/SKILL.md
 ### Outdated Content
 
 **Update process:**
+
 1. Edit skill content
-2. Update version in README
-3. Test examples still work
-4. Update `.cursorrules` if needed
+1. Update version in README
+1. Test examples still work
+1. Update `.cursorrules` if needed
 
 **For detailed guidance:** See `skill-manager/SKILL.md`
 
@@ -365,6 +397,7 @@ head -10 .claude/skills/<skill-name>/SKILL.md
 **Problem:** Too many skills activate for same query
 
 **Solution:**
+
 - Make descriptions more specific
 - Narrow skill scope
 - Split broad skills into focused ones
@@ -443,14 +476,14 @@ Claude: [Uses skill-analyzer, checks for gaps]
 
 ## Quick Reference
 
-| Task | Command/Question |
-|------|-----------------|
-| List skills | "What skills exist?" |
-| Use a skill | "How do I [topic from skill]?" |
-| Create skill | "Create a skill for [topic]" |
-| Update skill | "Update [skill-name] for [changes]" |
-| Analyze needs | "What skills should I create?" |
-| Sync tools | "Share skills with Cursor" |
+| Task          | Command/Question                    |
+| ------------- | ----------------------------------- |
+| List skills   | "What skills exist?"                |
+| Use a skill   | "How do I [topic from skill]?"      |
+| Create skill  | "Create a skill for [topic]"        |
+| Update skill  | "Update [skill-name] for [changes]" |
+| Analyze needs | "What skills should I create?"      |
+| Sync tools    | "Share skills with Cursor"          |
 
 ---
 
@@ -459,6 +492,7 @@ Claude: [Uses skill-analyzer, checks for gaps]
 **Claude Code Version:** January 2025 release
 
 For questions or improvements, see the meta-skills:
+
 - `skill-manager/` - Skill lifecycle
 - `skill-analyzer/` - Identifying needs
 - `skill-sync/` - Cross-tool sharing

@@ -17,6 +17,7 @@ from vcr_tui.preview.cassette import parse_cassette
 from vcr_tui.preview.diff import (
     Change,
     DiffOptions,
+    InteractionDiff,
     compare_interactions,
     describe_change,
     diff_cassette,
@@ -252,17 +253,19 @@ def _write(path: Path, *entries) -> None:
     lines = ['interactions:']
     for entry in entries:
         request, response = entry['request'], entry['response']
-        lines.extend([
-            '- request:',
-            f'    method: {request["method"]}',
-            f'    uri: {request["uri"]}',
-            '    body: null',
-            '    headers: {}',
-            '  response:',
-            f'    status: {{code: {response["status"]["code"]}, message: OK}}',
-            '    headers: {}',
-            f'    body: {{string: {json.dumps(response["body"]["string"])}}}',
-        ])
+        lines.extend(
+            [
+                '- request:',
+                f'    method: {request["method"]}',
+                f'    uri: {request["uri"]}',
+                '    body: null',
+                '    headers: {}',
+                '  response:',
+                f'    status: {{code: {response["status"]["code"]}, message: OK}}',
+                '    headers: {}',
+                f'    body: {{string: {json.dumps(response["body"]["string"])}}}',
+            ]
+        )
     lines.append('version: 1')
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
@@ -313,7 +316,9 @@ class TestGitBacked:
         assert set(by_name) == {'kept.yaml', 'removed.yaml', 'fresh.yaml'}
         assert by_name['fresh.yaml'].status == 'added'
         assert by_name['removed.yaml'].status == 'deleted'
-        (change,) = by_name['kept.yaml'].changed[0].changes
+        interaction = by_name['kept.yaml'].changed[0]
+        assert isinstance(interaction, InteractionDiff)
+        (change,) = interaction.changes
         assert (change.path, change.before, change.after) == ('$.v', '1', '2')
 
     def test_unparseable_new_version(self, repo: Path):

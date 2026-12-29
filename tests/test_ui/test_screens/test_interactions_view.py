@@ -31,7 +31,7 @@ def _cassette_app(tmp_path: Path) -> VCRTUIApp:
     return VCRTUIApp(directory, get_default_config())
 
 
-async def _loaded(pilot: Pilot) -> MainScreen:
+async def _loaded(pilot: Pilot[None]) -> MainScreen:
     await pilot.app.workers.wait_for_complete()
     await pilot.pause()
     screen = pilot.app.screen
@@ -82,6 +82,13 @@ async def test_highlight_previews_request_and_response(tmp_path: Path) -> None:
         assert 'status.code: 201' in bar
         assert 'request.method: POST' in bar
 
+        await pilot.press('y')
+        assert 'jane@example.com' in app.clipboard
+        assert app.clipboard.startswith('POST https://api.example.com/users\n-> 201')
+
+        await pilot.press('shift+tab', 'y')
+        assert app.clipboard.endswith('example_api.yaml')
+
 
 async def test_filter_targets_interactions(tmp_path: Path) -> None:
     app = _cassette_app(tmp_path)
@@ -115,10 +122,11 @@ async def test_toggle_switches_to_raw_keys_and_back(tmp_path: Path) -> None:
 
         await pilot.press('tab', 'v')
         await pilot.pause()
-        assert not screen.showing_interactions
+        shown_after_toggle, focused_after_toggle = screen.showing_interactions, screen.focused
+        assert not shown_after_toggle
         assert yaml_viewer.display
         assert not interaction_list.display
-        assert screen.focused is yaml_viewer
+        assert focused_after_toggle is yaml_viewer
 
         await pilot.press('v')
         await pilot.pause()

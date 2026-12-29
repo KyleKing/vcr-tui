@@ -1,14 +1,15 @@
 # Copyright (c) 2026 Kyle King
 """Widget listing the selectable keys of the loaded YAML file."""
 
-from typing import Any, ClassVar
+from typing import Any
 
-from textual.binding import Binding
+from rich.text import Text
 from textual.message import Message
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
 
 from vcr_tui.preview.types import YAMLKey
+from vcr_tui.ui.widgets.vim_list import VimOptionList
 
 
 class KeySelected(Message):
@@ -20,28 +21,25 @@ class KeySelected(Message):
         super().__init__()
 
 
-class YAMLViewerWidget(OptionList):
+class YAMLViewerWidget(VimOptionList):
     """Key list with display-only substring filtering (case-insensitive, on path)."""
-
-    BINDINGS: ClassVar[list[Binding]] = [
-        Binding('j', 'cursor_down', 'Down', show=False),
-        Binding('k', 'cursor_up', 'Up', show=False),
-    ]
 
     def __init__(self, **kwargs: Any) -> None:
         """Set up the empty key list with no filter."""
         super().__init__(**kwargs)
         self._keys: list[YAMLKey] = []
         self._filter: str | None = None
+        self._empty_message = ''
 
     @property
     def filter(self) -> str | None:
         """The active filter, or None when unfiltered."""
         return self._filter
 
-    def set_keys(self, keys: list[YAMLKey]) -> None:
+    def set_keys(self, keys: list[YAMLKey], empty_message: str = 'No keys in this file.') -> None:
         """Replace the full key list and reapply the filter."""
         self._keys = keys
+        self._empty_message = empty_message
         self._apply_filter()
 
     def set_filter(self, text: str | None) -> None:
@@ -49,8 +47,7 @@ class YAMLViewerWidget(OptionList):
         self._filter = text or None
         highlighted_id = None
         if self.highlighted is not None:
-            option = self.get_option_at_index(self.highlighted)
-            highlighted_id = option.id if option else None
+            highlighted_id = self.get_option_at_index(self.highlighted).id
         self._apply_filter()
         if highlighted_id is not None:
             for index, key in enumerate(self._visible_keys()):
@@ -66,10 +63,18 @@ class YAMLViewerWidget(OptionList):
 
     def _apply_filter(self) -> None:
         self.clear_options()
-        for key in self._visible_keys():
-            indent = '  ' * key.depth
-            display = f'{indent}{key.display}'
-            self.add_option(Option(display, id=key.path))
+        visible = self._visible_keys()
+        self.set_class(not visible, '-empty')
+        if not visible:
+            self.add_option(Option(Text(self._placeholder()), disabled=True))
+        for key in visible:
+            display = key.path if self._filter else f'{"  " * key.depth}{key.display}'
+            self.add_option(Option(Text(display), id=key.path))
+
+    def _placeholder(self) -> str:
+        if self._keys and self._filter:
+            return f"No keys match '{self._filter}'. Press esc to clear the filter."
+        return self._empty_message
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         """Post KeySelected when a key is chosen."""

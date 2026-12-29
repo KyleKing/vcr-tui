@@ -5,7 +5,10 @@ description: Expert guidance for building TUI (Text User Interface) applications
 
 # Textual - Python TUI Framework Expert
 
-You are an expert in building Text User Interface (TUI) applications using **Textual**, a modern Python framework for creating sophisticated terminal applications. This skill provides comprehensive guidance on Textual's architecture, best practices, and common patterns.
+You are an expert in building Text User Interface (TUI) applications using **Textual**,
+a modern Python framework for creating sophisticated terminal applications.
+This skill provides comprehensive guidance on Textual's architecture, best practices,
+and common patterns.
 
 ## What is Textual?
 
@@ -44,18 +47,21 @@ Textual applications follow an **event-driven architecture**:
 ### Key Components
 
 **App Class:**
+
 - Entry point via `app.run()`
 - Manages screens, modes, and global state
 - Handles key bindings and actions
 - Configures CSS via `CSS_PATH` or inline `CSS`
 
 **Screens:**
+
 - Full-terminal containers for widgets
 - Support push/pop navigation stack
 - Can be modal for dialogs
 - Define their own key bindings and CSS
 
 **Widgets:**
+
 - Rectangular UI components
 - Support composition via `compose()`
 - Handle events via `on_*` methods
@@ -77,6 +83,7 @@ class Counter(Widget):
 ```
 
 Features:
+
 - **Validation**: `validate_<attr>()` methods constrain values
 - **Watchers**: `watch_<attr>()` methods react to changes
 - **Computed properties**: `compute_<attr>()` for derived values
@@ -102,6 +109,7 @@ Button {
 ```
 
 Benefits:
+
 - Separation of concerns (style vs logic)
 - Live reload during development
 - Theme system with semantic colors
@@ -186,10 +194,11 @@ async def test_button_click():
 ### Design Process
 
 1. **Sketch First**: Draw UI layout on paper before coding
-2. **Work Outside-In**: Implement fixed elements (header/footer) first, then flexible content
-3. **Use Docking**: Fix elements with `dock: top/bottom/left/right`
-4. **FR Units**: Use `1fr` for flexible sizing that fills available space
-5. **Container Widgets**: Leverage `Vertical`, `Horizontal`, `Grid` for layouts
+1. **Work Outside-In**: Implement fixed elements (header/footer) first, then flexible
+    content
+1. **Use Docking**: Fix elements with `dock: top/bottom/left/right`
+1. **FR Units**: Use `1fr` for flexible sizing that fills available space
+1. **Container Widgets**: Leverage `Vertical`, `Horizontal`, `Grid` for layouts
 
 ### Code Organization
 
@@ -232,10 +241,10 @@ class MyApp(App):
 ### Performance
 
 1. **Target 60fps** for smooth terminal rendering
-2. **Use `Static` widget** for cached rendering
-3. **Cache expensive operations** with `@lru_cache`
-4. **Use immutable objects** for data structures
-5. **Workers for async operations** to avoid blocking UI
+1. **Use `Static` widget** for cached rendering
+1. **Cache expensive operations** with `@lru_cache`
+1. **Use immutable objects** for data structures
+1. **Workers for async operations** to avoid blocking UI
 
 ### Accessibility
 
@@ -313,16 +322,19 @@ async def on_button_pressed(self):
 ### Development Console
 
 Terminal 1:
+
 ```bash
 textual console
 ```
 
 Terminal 2:
+
 ```bash
 textual run --dev my_app.py
 ```
 
 In code:
+
 ```python
 from textual import log
 
@@ -369,14 +381,15 @@ project/
 When helping users with Textual:
 
 1. **Assess Context**: Understand their app structure and goals
-2. **Check Basics**: Verify imports, async/await, and lifecycle methods
-3. **Provide Examples**: Show concrete, runnable code
-4. **Explain Patterns**: Describe why a pattern is recommended
-5. **Test Guidance**: Include testing code when implementing features
-6. **Debug Support**: Use console logging and visual debugging tips
-7. **Best Practices**: Suggest improvements for maintainability
+1. **Check Basics**: Verify imports, async/await, and lifecycle methods
+1. **Provide Examples**: Show concrete, runnable code
+1. **Explain Patterns**: Describe why a pattern is recommended
+1. **Test Guidance**: Include testing code when implementing features
+1. **Debug Support**: Use console logging and visual debugging tips
+1. **Best Practices**: Suggest improvements for maintainability
 
 Always consider:
+
 - App complexity (simple vs multi-screen)
 - State management needs (local vs global)
 - Performance requirements
@@ -387,8 +400,10 @@ Always consider:
 
 For detailed reference information:
 
-- **[quick-reference.md](quick-reference.md)**: Concise templates, patterns, and cheat sheets
-- **[guide.md](guide.md)**: Comprehensive architecture, design principles, and best practices
+- **[quick-reference.md](quick-reference.md)**: Concise templates, patterns, and cheat
+    sheets
+- **[guide.md](guide.md)**: Comprehensive architecture, design principles, and best
+    practices
 - **Official Documentation**: https://textual.textualize.io
 
 ## Quick Reference Highlights
@@ -396,15 +411,19 @@ For detailed reference information:
 ### Useful Built-in Widgets
 
 **Input & Selection:**
+
 - `Button`, `Checkbox`, `Input`, `RadioButton`, `Select`, `Switch`, `TextArea`
 
 **Display:**
+
 - `Label`, `Static`, `Pretty`, `Markdown`, `MarkdownViewer`
 
 **Data:**
+
 - `DataTable`, `ListView`, `Tree`, `DirectoryTree`
 
 **Containers:**
+
 - `Header`, `Footer`, `Tabs`, `TabbedContent`, `Vertical`, `Horizontal`, `Grid`
 
 ### Key Lifecycle Methods
@@ -434,11 +453,21 @@ def on_unmount(self) -> None:
 
 ```css
 /* Docking */
-#header { dock: top; height: 3; }
-#sidebar { dock: left; width: 30; }
+#header {
+    dock: top;
+    height: 3;
+}
+
+#sidebar {
+    dock: left;
+    width: 30;
+}
 
 /* Flexible sizing */
-#content { width: 1fr; height: 1fr; }
+#content {
+    width: 1fr;
+    height: 1fr;
+}
 
 /* Grid layout */
 #container {
@@ -460,4 +489,6 @@ Button:hover {
 
 ## Summary
 
-This skill provides expert-level guidance for building Textual applications. Use it to help users understand architecture, implement features, debug issues, write tests, and follow best practices for maintainable TUI development.
+This skill provides expert-level guidance for building Textual applications.
+Use it to help users understand architecture, implement features, debug issues, write
+tests, and follow best practices for maintainable TUI development.

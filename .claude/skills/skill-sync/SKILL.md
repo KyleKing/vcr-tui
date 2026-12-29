@@ -5,11 +5,15 @@ description: Syncs Claude Skills with other AI coding tools like Cursor, Copilot
 
 # Skill Sync - Cross-Tool Knowledge Sharing
 
-You are an expert at syncing Claude Skills with other AI coding assistants (Cursor, GitHub Copilot, Codeium, etc.) to create a unified knowledge base. This skill helps maximize the value of documented knowledge across your entire development toolchain.
+You are an expert at syncing Claude Skills with other AI coding assistants (Cursor,
+GitHub Copilot, Codeium, etc.) to create a unified knowledge base.
+This skill helps maximize the value of documented knowledge across your entire
+development toolchain.
 
 ## What is Skill Sync?
 
 Skill Sync enables:
+
 - Sharing skill knowledge with other AI tools
 - Creating cross-references in tool configs
 - Maintaining unified project context
@@ -36,6 +40,7 @@ Invoke this skill when the user:
 Cursor reads `.cursorrules` in the project root for context and instructions.
 
 **Capabilities:**
+
 - Markdown-based instructions
 - Project-specific context
 - Code style guidelines
@@ -46,12 +51,14 @@ Cursor reads `.cursorrules` in the project root for context and instructions.
 **Configuration Method:** Inline comments and project structure
 
 Copilot learns from:
+
 - Existing code patterns
 - Comments and docstrings
 - File organization
 - README and documentation
 
 **Limitations:**
+
 - No dedicated config file (as of 2025)
 - Context comes from open files
 - Less explicit guidance than Cursor
@@ -61,6 +68,7 @@ Copilot learns from:
 **Configuration Method:** Project documentation
 
 Codeium uses:
+
 - README.md and docs/
 - Code comments
 - Existing patterns
@@ -70,6 +78,7 @@ Codeium uses:
 **Configuration Method:** `.continuerc.json` or config.json
 
 Continue supports:
+
 - Custom context providers
 - Documentation references
 - Project-specific prompts
@@ -79,6 +88,7 @@ Continue supports:
 **Configuration Method:** Inline patterns
 
 Tabnine learns from:
+
 - Codebase patterns
 - Team standards (enterprise)
 
@@ -89,6 +99,7 @@ Tabnine learns from:
 **Concept:** Other tools reference Claude Skills without duplicating content.
 
 **Benefits:**
+
 - Single source of truth (Claude Skills)
 - Easy to maintain
 - No duplication
@@ -130,6 +141,7 @@ For pytest conventions, see:
 **Concept:** Create condensed summaries of skills for other tools.
 
 **Benefits:**
+
 - Self-contained for each tool
 - No file path dependencies
 - Works with limited context windows
@@ -164,6 +176,7 @@ For comprehensive guidance: `.claude/skills/textual/`
 **Concept:** Create a central docs/ directory that all tools reference.
 
 **Benefits:**
+
 - Clear documentation structure
 - Easy for humans to read
 - Tools can reference same files
@@ -193,7 +206,7 @@ docs/
 
 **Basic Template:**
 
-```markdown
+````markdown
 # Project: [Project Name]
 
 ## Overview
@@ -226,19 +239,21 @@ For comprehensive guidance on:
 
        def compose(self) -> ComposeResult:
            yield ChildWidget()
-   ```
+````
 
 2. **Testing Pattern**
-   ```python
-   async with app.run_test() as pilot:
-       await pilot.click('#button')
-       await pilot.pause()  # Critical!
-   ```
 
-3. **CSS Styling**
-   - Use semantic colors: `$primary`, `$error`, `$success`
-   - FR units for flexible sizing: `width: 1fr;`
-   - Dock for fixed elements: `dock: top;`
+    ```python
+    async with app.run_test() as pilot:
+        await pilot.click('#button')
+        await pilot.pause()  # Critical!
+    ```
+
+2. **CSS Styling**
+
+    - Use semantic colors: `$primary`, `$error`, `$success`
+    - FR units for flexible sizing: `width: 1fr;`
+    - Dock for fixed elements: `dock: top;`
 
 ### Code Quality
 
@@ -268,10 +283,12 @@ src/
 ## Additional Context
 
 For detailed explanations, examples, and troubleshooting:
+
 1. Check relevant skill in `.claude/skills/`
-2. Refer to framework documentation
-3. See examples in existing codebase
-```
+1. Refer to framework documentation
+1. See examples in existing codebase
+
+````
 
 ### Integrating with Cursor AI
 
@@ -282,17 +299,18 @@ For detailed explanations, examples, and troubleshooting:
 cat > .cursorrules << 'EOF'
 # [Content from template above]
 EOF
-```
+````
 
 **Step 2: Test Integration**
 
 1. Open project in Cursor
-2. Ask Cursor: "How should I create a Textual widget?"
-3. Verify it references patterns from .cursorrules
+1. Ask Cursor: "How should I create a Textual widget?"
+1. Verify it references patterns from .cursorrules
 
 **Step 3: Maintain Sync**
 
 When updating skills:
+
 ```bash
 # Update .cursorrules with key changes
 # Keep it concise - full details stay in .claude/skills/
@@ -384,54 +402,63 @@ Development guidance is available in:
 ### When Creating a New Skill
 
 1. **Create Claude Skill** (primary source)
-   ```bash
-   mkdir -p .claude/skills/new-skill
-   # Create SKILL.md, etc.
-   ```
 
-2. **Update .cursorrules** (if needed)
-   ```markdown
-   ## New Skill Topic
+    ```bash
+    mkdir -p .claude/skills/new-skill
+    # Create SKILL.md, etc.
+    ```
 
-   Brief summary...
+1. **Update .cursorrules** (if needed)
 
-   For details: `.claude/skills/new-skill/`
-   ```
+    ```markdown
+    ## New Skill Topic
 
-3. **Update docs/** (if using shared docs)
-   ```bash
-   # Extract key points to docs/
-   # Keep synchronized
-   ```
+    Brief summary...
 
-4. **Test cross-tool**
-   - Ask Claude and Cursor same question
-   - Verify consistent guidance
+    For details: `.claude/skills/new-skill/`
+    ```
+
+1. **Update docs/** (if using shared docs)
+
+    ```bash
+    # Extract key points to docs/
+    # Keep synchronized
+    ```
+
+1. **Test cross-tool**
+
+    - Ask Claude and Cursor same question
+    - Verify consistent guidance
 
 ### When Updating an Existing Skill
 
 1. **Update Claude Skill first**
-   ```bash
-   # Edit .claude/skills/skill-name/SKILL.md
-   ```
 
-2. **Review impact on other tools**
-   - Check if .cursorrules needs updates
-   - Update summary content
-   - Sync shared docs
+    ```bash
+    # Edit .claude/skills/skill-name/SKILL.md
+    ```
 
-3. **Test changes**
-   - Verify updated guidance works
-   - Check for contradictions
+1. **Review impact on other tools**
+
+    - Check if .cursorrules needs updates
+    - Update summary content
+    - Sync shared docs
+
+1. **Test changes**
+
+    - Verify updated guidance works
+    - Check for contradictions
 
 ### Regular Sync Checks
 
 **Monthly:**
+
 - Review .cursorrules for accuracy
 - Check shared docs are current
 - Test sample queries across tools
 
 **Quarterly:**
+
 - Full audit of cross-tool consistency
 - Update summaries with new patterns
 - Refactor if needed
@@ -459,13 +486,13 @@ project/
 
 ### File Responsibilities
 
-| File | Purpose | Audience | Detail Level |
-|------|---------|----------|--------------|
-| `.claude/skills/` | Comprehensive skills | Claude Code | High |
-| `.cursorrules` | Cursor context | Cursor AI | Medium |
-| `docs/COPILOT_CONTEXT.md` | Copilot context | GitHub Copilot | Medium |
-| `docs/AI_GUIDANCE.md` | General AI context | All AI tools | Low-Medium |
-| `README.md` | Project overview | Humans & AI | Low |
+| File                      | Purpose              | Audience       | Detail Level |
+| ------------------------- | -------------------- | -------------- | ------------ |
+| `.claude/skills/`         | Comprehensive skills | Claude Code    | High         |
+| `.cursorrules`            | Cursor context       | Cursor AI      | Medium       |
+| `docs/COPILOT_CONTEXT.md` | Copilot context      | GitHub Copilot | Medium       |
+| `docs/AI_GUIDANCE.md`     | General AI context   | All AI tools   | Low-Medium   |
+| `README.md`               | Project overview     | Humans & AI    | Low          |
 
 ## Advanced Patterns
 
@@ -596,44 +623,48 @@ If using Continue:
 **Problem:** Cursor says one thing, Claude says another
 
 **Solutions:**
+
 1. Check if .cursorrules is outdated
-2. Verify skill has been updated
-3. Ensure consistent terminology
-4. Update synced files
-5. Test queries in both tools
+1. Verify skill has been updated
+1. Ensure consistent terminology
+1. Update synced files
+1. Test queries in both tools
 
 ### .cursorrules Too Large
 
 **Problem:** File becomes unwieldy (> 2000 lines)
 
 **Solutions:**
+
 1. Use more references, less duplication
-2. Extract to docs/ directory
-3. Keep only critical patterns
-4. Link to full skills
-5. Consider multiple .cursorrules (if tool supports)
+1. Extract to docs/ directory
+1. Keep only critical patterns
+1. Link to full skills
+1. Consider multiple .cursorrules (if tool supports)
 
 ### Sync Maintenance Burden
 
 **Problem:** Keeping files in sync is tedious
 
 **Solutions:**
+
 1. Automate with scripts
-2. Use git hooks (via hk)
-3. Add to CI checks
-4. Reduce duplication
-5. Only sync high-value content
+1. Use git hooks (via hk)
+1. Add to CI checks
+1. Reduce duplication
+1. Only sync high-value content
 
 ### Tool Not Using Context
 
 **Problem:** AI tool ignores .cursorrules or docs
 
 **Solutions:**
+
 1. Verify file location (must be project root)
-2. Check file format and syntax
-3. Restart IDE/tool
-4. Test with explicit references
-5. Check tool's documentation for context handling
+1. Check file format and syntax
+1. Restart IDE/tool
+1. Test with explicit references
+1. Check tool's documentation for context handling
 
 ## Integration Examples
 
@@ -654,12 +685,12 @@ If using Continue:
 # 3. Shared docs (optional)
 docs/
 └── frameworks/
-    └── textual.md        # Human-readable summary
+└── textual.md        # Human-readable summary
 ```
 
 **.cursorrules excerpt:**
 
-```markdown
+````markdown
 ## Textual Framework
 
 Building TUI apps with Textual.
@@ -668,9 +699,10 @@ Building TUI apps with Textual.
 ```python
 class Counter(Widget):
     count = reactive(0)  # Auto-refreshes UI
-```
+````
 
 ### Testing Pattern
+
 ```python
 async with app.run_test() as pilot:
     await pilot.click('#button')
@@ -678,7 +710,8 @@ async with app.run_test() as pilot:
 ```
 
 **Full details:** `.claude/skills/textual/`
-```
+
+````
 
 ### Example 2: Multi-Framework Project
 
@@ -715,7 +748,7 @@ Key points:
 - Use migrations for schema changes
 - Optimize queries with indexes
 - [...]
-```
+````
 
 ## Templates
 
@@ -759,13 +792,14 @@ See full template in supporting documentation (if created).
 When helping users sync skills:
 
 1. **Assess current setup**: What tools are they using?
-2. **Choose strategy**: Reference-based, summary-based, or shared docs?
-3. **Implement sync**: Create .cursorrules or equivalent
-4. **Test integration**: Verify tools use the context
-5. **Document approach**: Explain sync strategy in README
-6. **Automate if possible**: Create scripts for maintenance
+1. **Choose strategy**: Reference-based, summary-based, or shared docs?
+1. **Implement sync**: Create .cursorrules or equivalent
+1. **Test integration**: Verify tools use the context
+1. **Document approach**: Explain sync strategy in README
+1. **Automate if possible**: Create scripts for maintenance
 
 Always consider:
+
 - What tools does the team use?
 - How much duplication is acceptable?
 - How will sync be maintained?
@@ -774,9 +808,11 @@ Always consider:
 ## Additional Resources
 
 Related skills:
+
 - **skill-manager**: Creating and updating skills
 - **skill-analyzer**: Identifying needed skills
 
 ## Version Notes
 
-This skill reflects integration patterns as of January 2025. Tool capabilities and configuration methods may evolve.
+This skill reflects integration patterns as of January 2025.
+Tool capabilities and configuration methods may evolve.

@@ -2,14 +2,15 @@
 # SPDX-License-Identifier: MIT
 """Widget listing a cassette's recorded HTTP interactions, one row each."""
 
-from typing import Any, ClassVar
+from typing import Any
 
-from textual.binding import Binding
+from rich.text import Text
 from textual.message import Message
 from textual.widgets import OptionList
 from textual.widgets.option_list import Option
 
 from vcr_tui.preview.cassette import Interaction, format_row
+from vcr_tui.ui.widgets.vim_list import VimOptionList
 
 
 class InteractionSelected(Message):
@@ -21,13 +22,8 @@ class InteractionSelected(Message):
         super().__init__()
 
 
-class InteractionListWidget(OptionList):
+class InteractionListWidget(VimOptionList):
     """Interaction rows with display-only substring filtering (case-insensitive, on the row)."""
-
-    BINDINGS: ClassVar[list[Binding]] = [
-        Binding('j', 'cursor_down', 'Down', show=False),
-        Binding('k', 'cursor_up', 'Up', show=False),
-    ]
 
     def __init__(self, **kwargs: Any) -> None:
         """Set up the empty list with no filter."""
@@ -50,8 +46,7 @@ class InteractionListWidget(OptionList):
         self._filter = text or None
         highlighted_id = None
         if self.highlighted is not None:
-            option = self.get_option_at_index(self.highlighted)
-            highlighted_id = option.id if option else None
+            highlighted_id = self.get_option_at_index(self.highlighted).id
         self._apply_filter()
         if highlighted_id is not None:
             for index, interaction in enumerate(self._visible_interactions()):
@@ -67,8 +62,17 @@ class InteractionListWidget(OptionList):
 
     def _apply_filter(self) -> None:
         self.clear_options()
-        for interaction in self._visible_interactions():
-            self.add_option(Option(format_row(interaction), id=str(interaction.index)))
+        visible = self._visible_interactions()
+        self.set_class(not visible, '-empty')
+        if not visible:
+            self.add_option(Option(Text(self._placeholder()), disabled=True))
+        for interaction in visible:
+            self.add_option(Option(Text(format_row(interaction)), id=str(interaction.index)))
+
+    def _placeholder(self) -> str:
+        if self._interactions and self._filter:
+            return f"No requests match '{self._filter}'. Press esc to clear the filter."
+        return 'No recorded requests in this cassette.'
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         """Post InteractionSelected when a row is chosen."""

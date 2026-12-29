@@ -15,6 +15,7 @@ from vcr_tui.preview.formatters import format_content
 from vcr_tui.preview.git_source import ChangedFile, changed_files, read_at_ref, repo_root
 from vcr_tui.preview.types import PreviewResult, YAMLKey
 from vcr_tui.preview.yaml_parser import (
+    LoadError,
     get_value_at_path,
     get_yaml_keys,
     load_yaml,
@@ -111,10 +112,19 @@ class PreviewEngine:
 
         Returns:
             The snapshots, or None when the file is not an amber file.
+
+        Raises:
+            LoadError: when the file cannot be read as text.
         """
         if not is_amber_path(file_path):
             return None
-        return parse_amber(file_path.read_text(encoding='utf-8'))
+        try:
+            text = file_path.read_text(encoding='utf-8')
+        except UnicodeDecodeError as exc:
+            raise LoadError(file_path, f'not valid UTF-8 (byte offset {exc.start})') from exc
+        except OSError as exc:
+            raise LoadError(file_path, exc.strerror or exc) from exc
+        return parse_amber(text)
 
     def _should_include(self, path: Path, directory: Path, pattern: str) -> bool:
         rel_path = path.relative_to(directory)
@@ -339,9 +349,7 @@ def _diff_file(
 ) -> FileDiff | None:
     """Diff a changed file's ref and working-tree versions; None when it is no cassette."""
     old_text = read_at_ref(root, changed.path, ref) if changed.status != 'added' else None
-    new_text = (
-        changed.path.read_text(encoding='utf-8') if changed.status != 'deleted' else None
-    )
+    new_text = changed.path.read_text(encoding='utf-8') if changed.status != 'deleted' else None
     if is_amber_path(changed.path):
         old_snaps = parse_amber(old_text) if old_text is not None else None
         new_snaps = parse_amber(new_text) if new_text is not None else None

@@ -28,11 +28,13 @@ at 40-49% CPU each, the oldest about 10 hours old.
 from textual.app import App, ComposeResult
 from textual.widgets import Static
 
+
 class Min(App):
     def compose(self) -> ComposeResult:
-        yield Static("hello")
+        yield Static('hello')
 
-if __name__ == "__main__":
+
+if __name__ == '__main__':
     Min().run()
 ```
 
@@ -45,8 +47,11 @@ import os, pty, subprocess, sys, time
 
 master, slave = pty.openpty()
 p = subprocess.Popen(
-    [sys.executable, "minapp.py"],
-    stdin=slave, stdout=slave, stderr=slave, start_new_session=True,
+    [sys.executable, 'minapp.py'],
+    stdin=slave,
+    stdout=slave,
+    stderr=slave,
+    start_new_session=True,
 )
 os.close(slave)
 print(p.pid, flush=True)

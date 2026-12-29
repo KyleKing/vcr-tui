@@ -9,6 +9,7 @@ import click
 
 from vcr_tui.app import VCRTUIApp
 from vcr_tui.config import load_config
+from vcr_tui.config.loader import ConfigError
 from vcr_tui.config.models import Config
 from vcr_tui.preview import PreviewEngine
 from vcr_tui.preview.amber import format_snapshot_row
@@ -22,9 +23,32 @@ from vcr_tui.preview.audit import (
 from vcr_tui.preview.cassette import format_row, render_text
 from vcr_tui.preview.diff import VOLATILE_HEADERS, DiffOptions, diffs_to_dict, render_diffs
 from vcr_tui.preview.git_source import GitError
+from vcr_tui.preview.yaml_parser import LoadError
 
 
-@click.group(invoke_without_command=True)
+class _DirectoryOrCommandGroup(click.Group):
+    """Group whose optional DIRECTORY argument may be omitted before a subcommand."""
+
+    def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
+        """Insert the default directory when the first operand is a subcommand name.
+
+        Returns:
+            The remaining arguments after parsing.
+        """
+        skip_value = False
+        for index, arg in enumerate(args):
+            if skip_value:
+                skip_value = False
+            elif arg in {'-c', '--channel'}:
+                skip_value = True
+            elif not arg.startswith('-'):
+                if arg in self.commands:
+                    args = [*args[:index], '.', *args[index:]]
+                break
+        return super().parse_args(ctx, args)
+
+
+@click.group(cls=_DirectoryOrCommandGroup, invoke_without_command=True)
 @click.argument(
     'directory',
     type=click.Path(exists=True, file_okay=False, path_type=Path),
@@ -37,7 +61,10 @@ def main(ctx: click.Context, directory: Path, channel: str | None) -> None:
     ctx.ensure_object(dict)
     ctx.obj['directory'] = directory.resolve()
     ctx.obj['channel'] = channel
-    ctx.obj['config'] = load_config(directory)
+    try:
+        ctx.obj['config'] = load_config(directory)
+    except ConfigError as exc:
+        raise click.ClickException(str(exc)) from exc
     ctx.obj['engine'] = PreviewEngine(ctx.obj['config'])
 
     if ctx.invoked_subcommand is None:
@@ -69,7 +96,10 @@ def keys(ctx: click.Context, file: Path) -> None:
     """Print the selectable keys of a file as an indented tree."""
     engine: PreviewEngine = ctx.obj['engine']
 
-    yaml_keys = engine.get_keys(file)
+    try:
+        yaml_keys = engine.get_keys(file)
+    except LoadError as exc:
+        raise click.ClickException(str(exc)) from exc
     for key in yaml_keys:
         indent = '  ' * key.depth
         click.echo(f'{indent}{key.display}')
@@ -84,7 +114,12 @@ def preview(ctx: click.Context, file: Path, key: str | None) -> None:
     engine: PreviewEngine = ctx.obj['engine']
     channel: str | None = ctx.obj['channel']
 
-    result = engine.preview_key(file, key, channel) if key else engine.preview_file(file, channel)
+    try:
+        result = (
+            engine.preview_key(file, key, channel) if key else engine.preview_file(file, channel)
+        )
+    except LoadError as exc:
+        raise click.ClickException(str(exc)) from exc
 
     if result.metadata:
         for meta_key, meta_value in result.metadata.items():

@@ -9,7 +9,7 @@ uv sync --all-extras
 
 # See the available tasks
 uv run calcipy
-# Or use a local 'run' file (so that 'calcipy' can be extended)
+# Or use the local `run` file, which can extend calcipy
 ./run
 
 # Run the default task list (lint, auto-format, test coverage, etc.)
@@ -19,9 +19,11 @@ uv run calcipy
 ./run lint.fix test
 ```
 
+Write `docs/docs/CODE_TAG_SUMMARY.md` (gitignored, built by the docs workflow) with `./run tags`.
+
 ### Maintenance
 
-Dependency upgrades can be accomplished with:
+Upgrade dependencies with:
 
 ```sh
 uv lock --upgrade
@@ -30,12 +32,19 @@ uv sync --all-extras
 
 ## Publishing
 
-Publishing is automated via GitHub Actions using PyPI Trusted Publishing. Tag creation triggers automated publishing.
+A pushed tag triggers a GitHub Actions publish to PyPI through Trusted Publishing.
+
+The maintainer works trunk-based on `main` and releases from a local checkout, so a push alone publishes nothing. Contributors other than the maintainer fork the repository and open a pull request.
 
 ```sh
-./run release              # Bumps version, creates tag, pushes → triggers publish
+./run release              # bump the version, tag, and write the changelog
 ./run release --suffix=rc  # For pre-releases
+
+git commit -am "docs: update changelog"
+git push --follow-tags     # publishes, because the tag triggers the workflow
 ```
+
+`./run release` never pushes. The changelog has to follow the tag to cover it, so it is left uncommitted for you to review.
 
 ### Initial Setup
 
@@ -58,7 +67,7 @@ PyPI: https://pypi.org/manage/project/vcr_tui/settings/publishing/
 
 ### Manual Publishing
 
-For emergency manual publish:
+To publish by hand:
 
 ```sh
 export UV_PUBLISH_TOKEN=pypi-...

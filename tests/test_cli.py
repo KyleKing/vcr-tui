@@ -3,6 +3,7 @@
 """Tests for the Click CLI via click.testing.CliRunner."""
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -273,3 +274,29 @@ class TestChannels:
         result = runner.invoke(main, [str(workspace), 'channels'])
         assert result.exit_code == 0
         assert 'custom: enabled' in result.output
+
+
+class TestDocumentedInvocations:
+    def test_files_without_a_directory_uses_the_current_one(
+        self, runner: CliRunner, workspace: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.chdir(workspace)
+        result = runner.invoke(main, ['files'])
+        assert result.exit_code == 0
+        assert result.output.strip() == str(Path('proj') / 'cassettes' / 'example_api.yaml')
+
+    def test_malformed_cassette_is_a_one_line_error(
+        self, runner: CliRunner, tmp_path: Path
+    ) -> None:
+        bad = tmp_path / 'bad.yaml'
+        bad.write_text('a: [1\nb: 2\n', encoding='utf-8')
+        result = runner.invoke(main, [str(tmp_path), 'keys', str(bad)])
+        assert result.exit_code == 1
+        assert re.search(r'bad\.yaml:\d+:\d+: ', result.output)
+        assert 'Traceback' not in result.output
+
+    def test_malformed_config_is_a_one_line_error(self, runner: CliRunner, tmp_path: Path) -> None:
+        (tmp_path / 'vcr-tui.toml').write_text('channels = [', encoding='utf-8')
+        result = runner.invoke(main, [str(tmp_path), 'files'])
+        assert result.exit_code == 1
+        assert 'vcr-tui.toml' in result.output

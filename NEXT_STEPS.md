@@ -8,18 +8,12 @@ snapshotted data a test suite records.
 
 The calcipy_template was adopted (`.copier-answers.yml`, `./run` task runner,
 mkdocs docs, pre-commit, nox, commitizen, uv build backend with `src/` layout).
-Still open from that migration:
+Follow-ups from that migration:
 
 - ~~`docs/README.md` still carries the template's placeholder text~~ — done:
   rewritten to describe this project (uv install, real CLI/TUI examples).
 - ~~`pyproject.toml` carries both a `[tool.mypy]` config and the project's
-  `ty` type checker~~ — done: the stale `[tool.mypy]` section was removed; ty
-  is the type gate.
-- ~~Decide whether gates run via `./run main` (calcipy tasks) or direct
-  `uv run ruff/ty/pytest`~~ — decided: gates are `uv run ruff check .`,
-  `uv run ty check src`, and `uv run pytest` (see AGENTS.local.md). `./run`
-  stays as the calcipy convenience wrapper until this project adopts the
-  calcipy ruff standard; revisit only then.
+  `ty` type checker~~ — done: both stay, alongside ty.
 - ~~Ruff currently uses this project's narrow `select` list~~ — done: the
   package adopted the calcipy `select = ['ALL']` standard (`076ac8a`,
   `976759e`).
@@ -100,8 +94,11 @@ import os, pty, subprocess, time
 
 master, slave = pty.openpty()
 p = subprocess.Popen(
-    [".venv/bin/vcr-tui", "fixtures/cassettes"],
-    stdin=slave, stdout=slave, stderr=slave, start_new_session=True,
+    ['.venv/bin/vcr-tui', 'fixtures/cassettes'],
+    stdin=slave,
+    stdout=slave,
+    stderr=slave,
+    start_new_session=True,
 )
 os.close(slave)
 print(p.pid)
@@ -207,6 +204,4 @@ Priority, from what this project's own users produce:
 
 ### Small items
 
-- Re-add a `?` help modal listing the key bindings (an idea from the closed
-  Phase 3 PR #6).
 - Ship an annotated `examples/vcr-tui.toml` (from the closed Phase 5 PR #5).

@@ -5,11 +5,11 @@ A quick reference for common patterns and operations in Textual TUI applications
 ## Table of Contents
 
 1. [Basic App Template](#basic-app-template)
-2. [Widget Lifecycle](#widget-lifecycle)
-3. [CSS Cheat Sheet](#css-cheat-sheet)
-4. [Common Patterns](#common-patterns)
-5. [Testing Templates](#testing-templates)
-6. [Debugging Commands](#debugging-commands)
+1. [Widget Lifecycle](#widget-lifecycle)
+1. [CSS Cheat Sheet](#css-cheat-sheet)
+1. [Common Patterns](#common-patterns)
+1. [Testing Templates](#testing-templates)
+1. [Debugging Commands](#debugging-commands)
 
 ---
 
@@ -191,35 +191,43 @@ class MyWidget(Widget):
 
 /* Flexible sizing with FR units */
 #content {
-    width: 1fr;   /* Fill available space */
+    width: 1fr;
+    /* Fill available space */
     height: 1fr;
 }
 
 #left {
-    width: 1fr;   /* 1 part */
+    width: 1fr;
+    /* 1 part */
 }
 
 #right {
-    width: 2fr;   /* 2 parts (twice as wide) */
+    width: 2fr;
+    /* 2 parts (twice as wide) */
 }
 
 /* Alignment */
 Screen {
-    align: center middle;  /* horizontal vertical */
+    align: center middle;
+    /* horizontal vertical */
 }
 
 #widget {
-    text-align: center;           /* Align text lines */
-    content-align: center middle; /* Align content block */
+    text-align: center;
+    /* Align text lines */
+    content-align: center middle;
+    /* Align content block */
 }
 
 /* Grid layout */
 #grid-container {
     layout: grid;
-    grid-size: 3 2;           /* columns rows */
+    grid-size: 3 2;
+    /* columns rows */
     grid-columns: 1fr 2fr 1fr;
     grid-rows: auto auto;
-    grid-gutter: 1 2;         /* vertical horizontal */
+    grid-gutter: 1 2;
+    /* vertical horizontal */
 }
 
 #wide-cell {
@@ -239,8 +247,10 @@ Button {
 
 /* Spacing */
 .container {
-    padding: 1 2;    /* vertical horizontal */
-    margin: 1;       /* all sides */
+    padding: 1 2;
+    /* vertical horizontal */
+    margin: 1;
+    /* all sides */
 }
 
 /* Borders */
@@ -275,26 +285,33 @@ Button {
 
 ```css
 /* Type selector */
-Button { }
+Button {}
 
 /* ID selector */
-#submit-button { }
+#submit-button {}
 
 /* Class selector */
-.primary-button { }
+.primary-button {}
 
 /* Descendant */
-#dialog Button { }
+#dialog Button {}
 
 /* Child */
-#sidebar > Button { }
+#sidebar>Button {}
 
 /* Pseudo-classes */
-Button:hover { }
-Button:focus { }
-Input:disabled { }
-Widget:dark { }     /* Dark theme */
-Widget:light { }    /* Light theme */
+Button:hover {}
+
+Button:focus {}
+
+Input:disabled {}
+
+Widget:dark {}
+
+/* Dark theme */
+Widget:light {}
+
+/* Light theme */
 
 /* Nesting */
 Button {
@@ -314,32 +331,13 @@ Button {
 
 ```css
 /* Primary semantic colors */
-$primary
-$secondary
-$accent
-$warning
-$error
-$success
-
+$primary $secondary $accent $warning $error $success
 /* Background colors */
-$background
-$surface
-$panel
-$boost
-
+$background $surface $panel $boost
 /* Text colors */
-$text
-$text-muted
-$text-disabled
-
+$text $text-muted $text-disabled
 /* Color variations */
-$primary-lighten-1
-$primary-lighten-2
-$primary-lighten-3
-$primary-darken-1
-$primary-darken-2
-$primary-darken-3
-$primary-muted
+$primary-lighten-1 $primary-lighten-2 $primary-lighten-3 $primary-darken-1 $primary-darken-2 $primary-darken-3 $primary-muted
 ```
 
 ---
@@ -772,16 +770,19 @@ async def test_ui_after_interaction(snap_compare):
 ### Development Console
 
 **Terminal 1 - Start console:**
+
 ```bash
 textual console
 ```
 
 **Terminal 2 - Run app:**
+
 ```bash
 textual run --dev my_app.py
 ```
 
 **Console options:**
+
 ```bash
 # Verbose mode (show events)
 textual console -v
@@ -880,6 +881,7 @@ textual run --screenshot 5 app.py
 ## Useful Built-in Widgets
 
 ### Input & Selection
+
 - `Button` - clickable button
 - `Checkbox` - checkbox input
 - `Input` - single-line text input
@@ -891,6 +893,7 @@ textual run --screenshot 5 app.py
 - `TextArea` - multi-line text editor with syntax highlighting
 
 ### Display
+
 - `Label` - text label
 - `Static` - static text with caching
 - `Pretty` - pretty-print Python objects
@@ -899,6 +902,7 @@ textual run --screenshot 5 app.py
 - `Rule` - horizontal/vertical line
 
 ### Data
+
 - `DataTable` - tabular data with sorting/selection
 - `ListView` - scrollable list
 - `OptionList` - list with options
@@ -906,6 +910,7 @@ textual run --screenshot 5 app.py
 - `DirectoryTree` - file system tree
 
 ### Containers
+
 - `Header`, `Footer` - app header/footer
 - `Tabs`, `TabbedContent` - tabbed interface
 - `Collapsible` - expandable section
@@ -915,6 +920,7 @@ textual run --screenshot 5 app.py
 - `Container` - general container
 
 ### Feedback
+
 - `ProgressBar` - progress indicator
 - `LoadingIndicator` - loading spinner
 - `Placeholder` - placeholder content
@@ -925,16 +931,18 @@ textual run --screenshot 5 app.py
 ## Quick Tips
 
 1. **Always await async operations**: `mount()`, `remove()`, `push_screen()`, etc.
-2. **Use `await pilot.pause()` in tests** before assertions
-3. **Don't modify reactives in `__init__`** - use `set_reactive()` or wait until `on_mount()`
-4. **Use semantic color variables** (`$primary`, `$error`) instead of hardcoded colors
-5. **Prefer composition over inheritance** for building complex widgets
-6. **Keep business logic separate** from UI code
-7. **Use workers for async operations** to avoid blocking the UI
-8. **Type hint everything** for better IDE support and fewer bugs
-9. **Use external CSS files** for easier development with live reload
-10. **Test with different terminal sizes** to ensure responsive design
+1. **Use `await pilot.pause()` in tests** before assertions
+1. **Don't modify reactives in `__init__`** - use `set_reactive()` or wait until
+    `on_mount()`
+1. **Use semantic color variables** (`$primary`, `$error`) instead of hardcoded colors
+1. **Prefer composition over inheritance** for building complex widgets
+1. **Keep business logic separate** from UI code
+1. **Use workers for async operations** to avoid blocking the UI
+1. **Type hint everything** for better IDE support and fewer bugs
+1. **Use external CSS files** for easier development with live reload
+1. **Test with different terminal sizes** to ensure responsive design
 
 ---
 
-For more detailed information, see the [Textual Guide](./guide.md) or visit the [official documentation](https://textual.textualize.io).
+For more detailed information, see the [Textual Guide](./guide.md) or visit the
+[official documentation](https://textual.textualize.io).

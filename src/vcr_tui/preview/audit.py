@@ -9,9 +9,9 @@ report is the same whether the CLI prints it or the TUI renders it.
 import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 from vcr_tui.preview.cassette import Body, HttpMessage, Interaction, human_size
 
@@ -20,26 +20,30 @@ SEVERITY_RANK: dict[str, int] = {'info': 0, 'warning': 1, 'error': 2}
 DEFAULT_MAX_BODY_BYTES = 100 * 1024
 _SERVER_ERROR = 500
 
-_SENSITIVE_HEADERS = frozenset({
-    'authorization',
-    'proxy-authorization',
-    'cookie',
-    'x-api-key',
-    'api-key',
-    'x-auth-token',
-    'x-access-token',
-})
+_SENSITIVE_HEADERS = frozenset(
+    {
+        'authorization',
+        'proxy-authorization',
+        'cookie',
+        'x-api-key',
+        'api-key',
+        'x-auth-token',
+        'x-access-token',
+    }
+)
 _SENSITIVE_HEADER_WORDS = ('token', 'secret', 'api-key', 'apikey', 'password')
-_SENSITIVE_QUERY = frozenset({
-    'access_token',
-    'api_key',
-    'apikey',
-    'auth',
-    'client_secret',
-    'password',
-    'secret',
-    'token',
-})
+_SENSITIVE_QUERY = frozenset(
+    {
+        'access_token',
+        'api_key',
+        'apikey',
+        'auth',
+        'client_secret',
+        'password',
+        'secret',
+        'token',
+    }
+)
 _SENSITIVE_FIELDS = (
     r'password|passwd|client_secret|access_token|refresh_token|api_key|apikey|secret'
 )
@@ -60,6 +64,13 @@ _REDACTED = re.compile(
     r'|\{\{[^}]*\}\})$',
 )
 _AUTH_SCHEME = re.compile(r'^(bearer|basic|token|digest)\s+', re.IGNORECASE)
+_MASK = '[masked]'
+_NAMED_VALUE = re.compile(
+    r"""^(?P<head>\s*(?:-\s+)?["']?(?P<name>[\w-]+)["']?\s*(?::|=))(?:\s|$)""",
+)
+_QUERY_PAIR = re.compile(r"""(^|[?&])([\w-]+)=[^&#\s"']*""", re.MULTILINE)
+_CREDENTIAL = re.compile(r'\b(Bearer|Basic)\s+[\w.+/=~-]{8,}', re.IGNORECASE)
+_USERINFO = re.compile(r'^([a-z][\w+.-]*://)[^/@\s]+@', re.IGNORECASE)
 _ID_SEGMENT = re.compile(
     r'^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{12,})$',
     re.IGNORECASE,
@@ -127,10 +138,10 @@ class AuditReport:
     endpoints: list[EndpointStats]
     findings: list[Finding]
 
-    def counts(self) -> dict[str, int]:
+    def counts(self) -> dict[Severity, int]:
         """Number of findings per severity, every severity present."""
         tally = Counter(f.severity for f in self.findings)
-        return {severity: tally.get(severity, 0) for severity in ('error', 'warning', 'info')}
+        return {severity: tally.get(severity, 0) for severity in get_args(Severity)}
 
     def failed(self, threshold: str) -> bool:
         """Whether any finding is at or above the severity threshold ('never' never fails)."""
@@ -154,6 +165,78 @@ def is_redacted(value: str) -> bool:
     """Whether a recorded secret value looks scrubbed (empty, '***', 'REDACTED', ...)."""
     bare = _AUTH_SCHEME.sub('', value.strip()).strip().casefold()
     return bool(_REDACTED.match(bare)) or 'redacted' in bare or 'filtered' in bare
+
+
+def _is_sensitive_name(name: str) -> bool:
+    lowered = name.casefold()
+    return (
+        lowered in _SENSITIVE_HEADERS
+        or lowered in _SENSITIVE_QUERY
+        or lowered == 'set-cookie'
+        or any(word in lowered for word in _SENSITIVE_HEADER_WORDS)
+    )
+
+
+def mask_text(text: str, key_path: str = '') -> str:
+    """Mask likely secrets in free text, or all of it when key_path names a secret.
+
+    Pattern-based, so a secret under an unrecognised name passes through.
+
+    Returns:
+        The masked text.
+    """
+    if any(_is_sensitive_name(part) for part in re.findall(r'[\w-]+', key_path)):
+        return _MASK
+    lines: list[str] = []
+    block_indent: int | None = None
+    for line in text.split('\n'):
+        indent = len(line) - len(line.lstrip())
+        if block_indent is not None:
+            if indent > block_indent or (indent == block_indent and line.lstrip()[:1] == '-'):
+                continue
+            block_indent = None
+        match = _NAMED_VALUE.match(line)
+        if match and _is_sensitive_name(match['name']):
+            lines.append(f'{match["head"]} {_MASK}')
+            block_indent = indent
+        else:
+            lines.append(line)
+    masked = '\n'.join(lines)
+    for pattern in _FIELD_PATTERNS:
+        masked = pattern.sub(
+            lambda m: m[0][: m.start(2) - m.start()] + _MASK + m[0][m.end(2) - m.start() :],
+            masked,
+        )
+    for _, pattern in _TOKEN_PATTERNS:
+        masked = pattern.sub(_MASK, masked)
+    masked = _QUERY_PAIR.sub(
+        lambda m: f'{m[1]}{m[2]}={_MASK}' if m[2].casefold() in _SENSITIVE_QUERY else m[0],
+        masked,
+    )
+    return _CREDENTIAL.sub(rf'\1 {_MASK}', masked)
+
+
+def mask_interaction(interaction: Interaction) -> Interaction:
+    """Copy an interaction with likely secrets in its URI, headers, and bodies masked."""
+
+    def side(message: HttpMessage) -> HttpMessage:
+        return replace(
+            message,
+            headers={
+                name: [_MASK] * len(values)
+                if _is_sensitive_name(name)
+                else [mask_text(value) for value in values]
+                for name, values in message.headers.items()
+            },
+            body=replace(message.body, text=mask_text(message.body.text)),
+        )
+
+    return replace(
+        interaction,
+        uri=_USERINFO.sub(rf'\1{_MASK}@', mask_text(interaction.uri)),
+        request=side(interaction.request),
+        response=side(interaction.response),
+    )
 
 
 def find_test(cassette_path: Path) -> bool | None:
@@ -302,11 +385,7 @@ def _interaction_findings(
 def _secret_findings(interaction: Interaction) -> list[tuple[Severity, str, str]]:
     found: list[tuple[Severity, str, str]] = []
     for name, values in interaction.request.headers.items():
-        lowered = name.casefold()
-        sensitive = lowered in _SENSITIVE_HEADERS or any(
-            word in lowered for word in _SENSITIVE_HEADER_WORDS
-        )
-        if sensitive and any(not is_redacted(value) for value in values):
+        if _is_sensitive_name(name) and any(not is_redacted(value) for value in values):
             found.append(('error', 'secret-header', f'request header {name} is not redacted'))
     if any(name.casefold() == 'set-cookie' for name in interaction.response.headers):
         found.append(('warning', 'set-cookie', 'response sets a cookie'))
@@ -323,18 +402,22 @@ def _body_secret_findings(side: str, message: HttpMessage) -> list[tuple[Severit
     if body.kind in {'empty', 'binary'}:
         return []
     found: list[tuple[Severity, str, str]] = []
-    fields = sorted({
-        match.group(1)
-        for pattern in _FIELD_PATTERNS
-        for match in pattern.finditer(body.text)
-        if not is_redacted(match.group(2))
-    })
+    fields = sorted(
+        {
+            match.group(1)
+            for pattern in _FIELD_PATTERNS
+            for match in pattern.finditer(body.text)
+            if not is_redacted(match.group(2))
+        }
+    )
     if fields:
-        found.append((
-            'error',
-            'secret-field',
-            f'{side} body has unredacted {", ".join(fields)}',
-        ))
+        found.append(
+            (
+                'error',
+                'secret-field',
+                f'{side} body has unredacted {", ".join(fields)}',
+            )
+        )
     for label, pattern in _TOKEN_PATTERNS:
         if pattern.search(body.text):
             found.append(('error', 'secret-token', f'{side} body contains a {label}'))
@@ -376,8 +459,7 @@ def render_report(report: AuditReport, root: Path) -> str:
     if not report.findings:
         lines.append('  none')
     lines.extend(
-        f'  {f.severity:<7}  {f.code:<14}  {f.location(root)}  {f.message}'
-        for f in report.findings
+        f'  {f.severity:<7}  {f.code:<14}  {f.location(root)}  {f.message}' for f in report.findings
     )
     return '\n'.join(lines)
 

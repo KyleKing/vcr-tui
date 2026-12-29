@@ -4,15 +4,23 @@ requires = ["uv_build>=0.9.26,<2.0"]
 
 [dependency-groups]
 dev = [
-  "calcipy[recommended]>=6.0.1",
-  "pytest>=8.0.0",
-  "pytest-asyncio>=0.26.0",
+  "pyright[nodejs]>=1.1.414",
+  "pytest-asyncio>=1.5.0",
   "pytest-textual-snapshot>=1.0.0",
+  "pytest>=9.2.0",
+]
+# Template-owned: `copier update` rewrites this group.
+# Add project dependencies to `dev` above or to `[project].dependencies`.
+# Keep these comments so project edits above merge cleanly.
+template = [
+  "calcipy[recommended]>=8.0.1",
+  "corallium>=2.4.1",
+  "pyright>=1.1.414",
 ]
 
 [project]
 authors = [
-  {email = "dev.act.kyle@gmail.com", name = "Kyle King"},
+  { email = "dev.act.kyle@gmail.com", name = "Kyle King" },
 ]
 classifiers = [
   "Development Status :: 1 - Planning",
@@ -21,22 +29,23 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
 ] # https://pypi.org/classifiers/
 dependencies = [
-  "click>=8.3.3",
-  "platformdirs>=3.0.0",
-  "rich>=13.0.0",
-  "ruamel.yaml>=0.18.0",
-  "textual>=0.50.0",
+  "click>=8.5.1",
+  "platformdirs>=4.16.0",
+  "rich>=15.0.0",
+  "ruamel.yaml>=0.19.1",
+  "textual>=8.2.8",
   "tomli-w>=1.2.0",
 ]
 description = "TUI for previewing VCR cassettes and machine-generated files"
-keywords = ["calcipy_template", "tui", "vcr", "textual"]
+keywords = ["calcipy_template", "textual", "tui", "vcr"]
 license = "MIT"
 maintainers = []
 name = "vcr_tui"
 readme = "README.md"
-requires-python = ">=3.11.0"
+requires-python = ">=3.11.5"
 version = "0.1.0"
 
 [project.scripts]
@@ -53,6 +62,29 @@ pre_bump_hooks = ["uv lock"]
 version = "0.1.0"
 version_files = ["pyproject.toml:^version", "src/vcr_tui/__init__.py:^__version"]
 
+[tool.mypy]
+check_untyped_defs = true
+disallow_any_generics = true
+enable_error_code = ["ignore-without-code", "possibly-undefined", "redundant-expr", "truthy-bool"]
+extra_checks = true
+files = ["src/vcr_tui", "tests"]
+no_implicit_reexport = true
+plugins = [
+]
+python_version = "3.11"
+show_column_numbers = true
+show_error_codes = true
+strict_equality = true
+warn_no_return = true
+warn_redundant_casts = true
+warn_unreachable = true
+warn_unused_configs = true
+warn_unused_ignores = true
+
+[tool.pyright]
+include = ["src/vcr_tui", "tests"]
+pythonVersion = "3.11"
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
@@ -61,6 +93,7 @@ testpaths = ["tests"]
 # Docs: https://github.com/charliermarsh/ruff
 # Tip: uv run ruff rule unused-noqa
 line-length = 100
+required-version = ">=0.17.8,<0.18.0"
 target-version = 'py311'
 
 [tool.ruff.format]
@@ -69,29 +102,29 @@ quote-style = 'single'
 [tool.ruff.lint]
 ignore = [
   'any-type', # Dynamically typed expressions (typing.Any) are disallowed in `pop_key`
-  'blind-except', # Do not catch blind exception: `Exception`
-  'docstring-missing-exception', # Raised exception `RuntimeError` missing from docstring
-  'docstring-missing-returns', # Missing "Returns" in docstring; prefer minimal docstrings
-  'incorrect-blank-line-before-class', # "1 blank line required before class docstring" (Conflicts with blank-line-before-class)
+  'catch-exception-or-base-exception', # Do not catch blind exception: `Exception`
+  'incorrect-blank-line-before-class-docstring', # "1 blank line required before class docstring" (Conflicts with blank-line-before-class)
   'invalid-todo-tag', # Invalid TODO tag: `FIXME`
   'line-contains-fixme', # Line contains FIXME
   'line-contains-hack', # Line contains HACK
   'line-contains-todo', # Line contains TODO
   'missing-copyright-notice', # Missing copyright notice at top of file
+  'missing-docstring-returns-section', # Missing "Returns" in docstring; prefer minimal docstrings
   'missing-todo-author', # Missing author in TODO; try: `# TODO(<author_name>): ...`
   'missing-todo-link', # Missing issue link on the line following this TODO
   'missing-trailing-comma', # Conflicts with formatter
-  'missing-type-args', # Missing type annotation for `*args`
-  'missing-type-kwargs', # Missing type annotation for `**kwargs`
-  'multi-line-summary-second-line', # "Multi-line docstring summary should start at the second line" (Conflicts with multi-line-summary-first-line)
+  'multiline-docstring-summary-on-first-line', # "Multi-line docstring summary should start at the second line" (Conflicts with multi-line-summary-first-line)
   'non-empty-init-module', # `__init__` module should only contain docstrings and re-exports
   'noqa-comments', # Prefer `ruff: ignore` over `noqa`; `noqa` stays for cross-tool compatibility
-  'raise-vanilla-args', # Avoid specifying long messages outside the exception class
-  'raw-string-in-exception', # Exception must not use a string literal, assign to variable first
-  'too-many-arguments', # Too many arguments in function definition (6 > 5)
+  'raise-exception-with-message', # Avoid specifying long messages outside the exception class
+  'string-literal-in-exception', # Exception must not use a string literal, assign to variable first
+  'too-many-parameters', # Too many arguments in function definition (6 > 5)
   'typing-only-first-party-import', # Move application import `tail_jsonl.config.Config` into a type-checking block (Conflicts with Beartype)
   'typing-only-standard-library-import', # Move standard library import `argparse` into a type-checking block (Conflicts with Beartype)
   'typing-only-third-party-import', # Move third-party import `rich.console.Console` into a type-checking block (Conflicts with Beartype)
+  'unannotated-args', # Missing type annotation for `*args`
+  'unannotated-kwargs', # Missing type annotation for `**kwargs`
+  'undocumented-raised-exception', # Raised exception `RuntimeError` missing from docstring
 ]
 preview = true
 select = ['ALL']
@@ -133,21 +166,21 @@ known-first-party = ['vcr_tui']
   'import-outside-top-level', # `import` should be at the top-level of a file
   'import-private-name', # Private name import `_<>` from external module
   'magic-value-comparison', # Magic value used in comparison
-  'missing-return-type-private-function', # Missing return type annotation for private function `test_make_diffable`
-  'missing-return-type-undocumented-public-function', # Missing return type annotation for public function
-  'missing-type-function-argument', # Missing type annotation for function argument
-  'no-self-use', # pytest classes group tests rather than carry state
+  'missing-return-annotation-for-private-function', # Missing return type annotation for private function `test_make_diffable`
+  'missing-return-annotation-for-public-function', # Missing return type annotation for public function
   'private-member-access', # a test reaching a private name is testing it
   'pytest-fixture-autouse', # `autouse=True` fixture in test module
   'pytest-missing-fixture-name-underscore', # flake8-pytest-style: fixture does not return
-  'too-many-positional-arguments', # Too many positional arguments (6/5)
+  'too-many-positional-parameters', # Too many positional arguments (6/5)
+  'unannotated-parameter', # Missing type annotation for function argument
   'undocumented-public-class', # pytest classes group tests rather than carry state
   'undocumented-public-function', # Missing docstring in public function
   'undocumented-public-method', # pytest classes group tests rather than carry state
   'undocumented-public-module', # Missing docstring in public module
   'unspecified-encoding', # `open` without explicit `encoding` in tests
-  'unused-function-argument', # Unused function argument: `line`
-  'unused-method-argument', # test method argument unused
+  'unused-function-parameter', # Unused function argument: `line`
+  'unused-method-parameter', # test method argument unused
+  'unused-self', # pytest classes group tests rather than carry state
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -159,7 +192,7 @@ in_place = true
 trailing_comma_inline_array = true
 
 [tool.uv]
-default-groups = ["dev"]
+default-groups = ["dev", "template"]
 required-version = ">=0.9.0"
 
 [tool.uv.build-backend]

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from rich.syntax import Syntax
+from rich.syntax import PygmentsSyntaxTheme, Syntax
 
 from vcr_tui.config.defaults import get_default_config
 from vcr_tui.preview import PreviewEngine
@@ -115,36 +115,45 @@ async def test_yaml_viewer_widget_highlight_survives_filter_change(
         assert widget.get_option_at_index(widget.highlighted).id == highlighted_path
 
 
-def test_preview_panel_widget_renders_syntax_highlighted_content() -> None:
+async def test_preview_panel_widget_renders_syntax_highlighted_content() -> None:
     """The preview panel formats the selected body as syntax-highlighted JSON.
 
     Snapshot-based coverage is intentionally skipped for this widget (see the
     module docstring); assert on the rendered Syntax object instead.
     """
+    from textual.app import App
+
+    class _App(App[None]):
+        def compose(self):
+            yield PreviewPanelWidget(id='preview-panel')
+
     engine = PreviewEngine(get_default_config())
     result = engine.preview_key(CASSETTE, 'interactions[0].response.body.string')
-    widget = PreviewPanelWidget(id='preview-panel')
-    widget.set_preview(result)
+    app = _App()
+    async with app.run_test() as pilot:
+        widget = app.query_one('#preview-panel', PreviewPanelWidget)
+        widget.set_preview(result)
 
-    content = widget.content
-    assert isinstance(content, Syntax)
-    assert content.code == result.content
-    lexer = content.lexer
-    assert lexer is not None
-    assert lexer.name == 'JSON'
+        content = widget.content
+        assert isinstance(content, Syntax)
+        assert content.code == result.content
+        lexer = content.lexer
+        assert lexer is not None
+        assert lexer.name == 'JSON'
+        assert '"name": "John Doe"' in result.content
+        assert result.formatter == 'json'
 
-    # The formatted content is pretty-printed JSON of the fixture body.
-    assert '"name": "John Doe"' in result.content
-    assert result.formatter == 'json'
+        app.theme = 'textual-light'
+        await pilot.pause()
+        assert isinstance(widget.content, Syntax)
+        light_theme, dark_theme = widget.content._theme, content._theme
+        assert isinstance(light_theme, PygmentsSyntaxTheme)
+        assert isinstance(dark_theme, PygmentsSyntaxTheme)
+        assert light_theme._pygments_style_class is not dark_theme._pygments_style_class
+        assert widget.content.code == result.content
 
-
-def test_preview_panel_widget_clears() -> None:
-    widget = PreviewPanelWidget(id='preview-panel')
-    engine = PreviewEngine(get_default_config())
-    result = engine.preview_key(CASSETTE, 'interactions[0].response.body.string')
-    widget.set_preview(result)
-    widget.clear_preview()
-    assert widget.content == ''
+        widget.clear_preview()
+        assert str(widget.content) == ''
 
 
 def test_metadata_bar_widget(snap_compare: Any) -> None:

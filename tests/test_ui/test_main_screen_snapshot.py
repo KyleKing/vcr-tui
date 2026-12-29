@@ -31,7 +31,7 @@ def _app(directory: Path = CASSETTES) -> VCRTUIApp:
     return VCRTUIApp(directory, get_default_config())
 
 
-async def _populated_app(pilot: Pilot) -> None:
+async def _populated_app(pilot: Pilot[None]) -> None:
     """Wait for the background file discovery worker to reach the UI."""
     await pilot.app.workers.wait_for_complete()
     await pilot.pause()
