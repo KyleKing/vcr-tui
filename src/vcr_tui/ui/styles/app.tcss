@@ -2,12 +2,12 @@ Screen {
     background: $surface;
 }
 
-#file-list, #yaml-viewer, #interaction-list {
+#file-list, #yaml-viewer, #interaction-list, #snapshot-list {
     text-wrap: nowrap;
     text-overflow: ellipsis;
 }
 
-#file-list.-empty, #yaml-viewer.-empty, #interaction-list.-empty {
+#file-list.-empty, #yaml-viewer.-empty, #interaction-list.-empty, #snapshot-list.-empty {
     text-wrap: wrap;
     text-overflow: fold;
 }
@@ -45,13 +45,13 @@ Screen {
     width: 1fr;
 }
 
-#yaml-viewer, #interaction-list {
+#yaml-viewer, #interaction-list, #snapshot-list {
     height: 3fr;
     border: solid $secondary-background;
     background: $surface;
 }
 
-#yaml-viewer:focus, #interaction-list:focus {
+#yaml-viewer:focus, #interaction-list:focus, #snapshot-list:focus {
     border: heavy $secondary;
 }
 

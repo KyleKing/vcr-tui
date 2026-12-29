@@ -237,6 +237,13 @@ async def test_cycle_channel_switches_discovery(tmp_path: Path) -> None:
         # both channels match.
         assert file_list.highlighted == names.index('example_api.yaml')
 
+        # The syrupy channel only matches __snapshots__/*.ambr, so nothing here.
+        await pilot.press('c')
+        await pilot.app.workers.wait_for_complete()
+        await pilot.pause()
+        assert screen.channel == 'syrupy'
+        assert file_list._files == []
+
         # Cycling wraps back to the first enabled channel.
         await pilot.press('c')
         await pilot.app.workers.wait_for_complete()
@@ -246,7 +253,14 @@ async def test_cycle_channel_switches_discovery(tmp_path: Path) -> None:
         assert file_list.highlighted == names.index('example_api.yaml')
         assert standalone.name not in [p.name for p in file_list._files]
 
-        for key, channel in (('[', 'yaml'), (']', 'vcr'), (']', 'json'), ('[', 'vcr')):
+
+async def test_bracket_keys_step_channels_both_ways(tmp_path: Path) -> None:
+    app = VCRTUIApp(tmp_path, get_default_config())
+    async with app.run_test() as pilot:
+        screen = pilot.app.screen
+        assert isinstance(screen, MainScreen)
+        await _settled(pilot)
+        for key, channel in (('[', 'syrupy'), (']', 'vcr'), (']', 'json'), ('[', 'vcr')):
             await pilot.press(key)
             await _settled(pilot)
             assert screen.channel == channel

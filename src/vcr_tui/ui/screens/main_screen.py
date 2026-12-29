@@ -14,10 +14,12 @@ from textual.screen import Screen
 from textual.widgets import Footer, Header, Input
 
 from vcr_tui.config import Config
-from vcr_tui.preview import Interaction, PreviewEngine
+from vcr_tui.preview import Interaction, PreviewEngine, PreviewResult
+from vcr_tui.preview.amber import AmberSnapshot
 from vcr_tui.preview.audit import AuditReport, audit
-from vcr_tui.preview.diff import CassetteDiff
+from vcr_tui.preview.diff import FileDiff
 from vcr_tui.preview.git_source import GitError
+from vcr_tui.preview.types import YAMLKey
 from vcr_tui.preview.yaml_parser import LoadError
 from vcr_tui.ui.screens.audit_screen import AuditScreen
 from vcr_tui.ui.screens.diff_screen import DiffScreen
@@ -30,6 +32,8 @@ from vcr_tui.ui.widgets import (
     KeySelected,
     MetadataBarWidget,
     PreviewPanelWidget,
+    SnapshotListWidget,
+    SnapshotSelected,
     YAMLViewerWidget,
 )
 from vcr_tui.ui.widgets.vim_list import VIM_BINDINGS
@@ -64,7 +68,7 @@ class DiffReady(Message):
 
     def __init__(
         self,
-        diffs: list[CassetteDiff],
+        diffs: list[FileDiff],
         unreadable: list[tuple[Path, str]],
         error: str | None = None,
     ) -> None:
@@ -116,6 +120,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
     FILES_PANE = 'files'
     KEYS_PANE = 'keys'
     INTERACTIONS_PANE = 'interactions'
+    SNAPSHOTS_PANE = 'snapshots'
 
     def __init__(
         self,
@@ -132,6 +137,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         self._current_file: Path | None = None
         self._filter_target: str = self.FILES_PANE
         self._interactions: list[Interaction] | None = None
+        self._snapshots: list[AmberSnapshot] | None = None
         self._raw_view = False
 
     @property
@@ -152,6 +158,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
                 yield FileListWidget(id='file-list')
             with Vertical(id='content-container'):
                 yield InteractionListWidget(id='interaction-list')
+                yield SnapshotListWidget(id='snapshot-list')
                 yield YAMLViewerWidget(id='yaml-viewer')
                 yield PreviewPanelWidget(id='preview-panel')
                 yield MetadataBarWidget(id='metadata-bar')
@@ -163,6 +170,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         for pane_id, title in (
             ('file-list', 'Files'),
             ('interaction-list', 'Requests'),
+            ('snapshot-list', 'Snapshots'),
             ('yaml-viewer', 'Keys'),
             ('preview-panel', 'Preview'),
             ('metadata-bar', 'Metadata'),
@@ -193,7 +201,7 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         """Copy the preview when a content pane has focus, else the selected file's path."""
         text = self.query_one('#preview-panel', PreviewPanelWidget).copy_text
         focused_id = self.focused.id if self.focused is not None else None
-        if focused_id in {'interaction-list', 'yaml-viewer'} and text is not None:
+        if focused_id in {'interaction-list', 'snapshot-list', 'yaml-viewer'} and text is not None:
             self.app.copy_to_clipboard(text)
             self.notify('Copied the preview with secrets masked')
         elif self._current_file is not None:
@@ -228,19 +236,27 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         )
 
     def _sync_view(self) -> None:
-        """Show whichever of the interaction list and key tree applies, keeping focus visible."""
+        """Show the snapshot list, interaction list, or key tree, keeping focus visible."""
         interaction_list = self.query_one('#interaction-list', InteractionListWidget)
+        snapshot_list = self.query_one('#snapshot-list', SnapshotListWidget)
         yaml_viewer = self.query_one('#yaml-viewer', YAMLViewerWidget)
+        show_snapshots = self._snapshots is not None
         show_interactions = self.showing_interactions
         interaction_list.display = show_interactions
-        yaml_viewer.display = not show_interactions
-        if self.focused in {interaction_list, yaml_viewer}:
-            (interaction_list if show_interactions else yaml_viewer).focus()
+        snapshot_list.display = show_snapshots
+        yaml_viewer.display = not (show_interactions or show_snapshots)
+        if self.focused in {interaction_list, snapshot_list, yaml_viewer}:
+            visible = interaction_list if show_interactions else yaml_viewer
+            (snapshot_list if show_snapshots else visible).focus()
 
     def action_filter_panes(self) -> None:
         """Focus the filter input, aimed at whichever pane currently has focus."""
         focused_id = self.focused.id if self.focused is not None else None
-        targets = {'yaml-viewer': self.KEYS_PANE, 'interaction-list': self.INTERACTIONS_PANE}
+        targets = {
+            'yaml-viewer': self.KEYS_PANE,
+            'interaction-list': self.INTERACTIONS_PANE,
+            'snapshot-list': self.SNAPSHOTS_PANE,
+        }
         self._aim_filter(targets.get(focused_id or '', self.FILES_PANE))
         filter_input = self.query_one(f'#{self.FILTER_INPUT_ID}', Input)
         with filter_input.prevent(Input.Changed):
@@ -249,7 +265,12 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
 
     def _aim_filter(self, target: str) -> None:
         self._filter_target = target
-        noun = {self.KEYS_PANE: 'keys', self.INTERACTIONS_PANE: 'requests'}.get(target, 'files')
+        nouns = {
+            self.KEYS_PANE: 'keys',
+            self.INTERACTIONS_PANE: 'requests',
+            self.SNAPSHOTS_PANE: 'snapshots',
+        }
+        noun = nouns.get(target, 'files')
         filter_input = self.query_one(f'#{self.FILTER_INPUT_ID}', Input)
         filter_input.placeholder = f'Filter {noun}…'
         filter_input.border_title = f'Filter: {noun}'
@@ -274,14 +295,18 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         focused_id = self.focused.id if self.focused is not None else None
         if focused_id == self.FILTER_INPUT_ID or self._filtered_pane().filter is not None:
             self._clear_filter()
-        elif focused_id in {'interaction-list', 'yaml-viewer'}:
+        elif focused_id in {'interaction-list', 'snapshot-list', 'yaml-viewer'}:
             self.query_one('#file-list').focus()
 
-    def _filtered_pane(self) -> FileListWidget | YAMLViewerWidget | InteractionListWidget:
+    def _filtered_pane(
+        self,
+    ) -> FileListWidget | YAMLViewerWidget | InteractionListWidget | SnapshotListWidget:
         if self._filter_target == self.KEYS_PANE:
             return self.query_one('#yaml-viewer', YAMLViewerWidget)
         if self._filter_target == self.INTERACTIONS_PANE:
             return self.query_one('#interaction-list', InteractionListWidget)
+        if self._filter_target == self.SNAPSHOTS_PANE:
+            return self.query_one('#snapshot-list', SnapshotListWidget)
         return self.query_one('#file-list', FileListWidget)
 
     def _set_filter(self, value: str | None) -> None:
@@ -370,8 +395,10 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         if not files:
             self._current_file = None
             self._interactions = None
+            self._snapshots = None
             self.query_one('#yaml-viewer', YAMLViewerWidget).set_keys([], 'No file selected.')
             self.query_one('#interaction-list', InteractionListWidget).set_interactions([])
+            self.query_one('#snapshot-list', SnapshotListWidget).set_snapshots([])
             self._sync_view()
             self.query_one('#preview-panel', PreviewPanelWidget).show_hint('No file to preview.')
             self.query_one('#metadata-bar', MetadataBarWidget).clear_metadata()
@@ -383,16 +410,28 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
         file_list.highlighted = files.index(selected)
         self._load_keys(selected)
 
+    def _read_file(self, file_path: Path) -> list[YAMLKey]:
+        """Store the file's snapshots or interactions and return its raw YAML keys."""
+        self._interactions = None
+        self._snapshots = None
+        self._snapshots = self.engine.get_snapshots(file_path)
+        if self._snapshots is not None:
+            return []
+        keys = self.engine.get_keys(file_path)
+        self._interactions = self.engine.get_interactions(file_path)
+        return keys
+
     def _load_keys(self, file_path: Path) -> None:
         yaml_viewer = self.query_one('#yaml-viewer', YAMLViewerWidget)
         try:
-            yaml_viewer.set_keys(self.engine.get_keys(file_path))
-            self._interactions = self.engine.get_interactions(file_path)
+            keys = self._read_file(file_path)
         except LoadError as exc:
             yaml_viewer.set_keys([], 'No keys: the file did not load.')
-            self._interactions = None
             self.query_one('#preview-panel', PreviewPanelWidget).show_error(str(exc))
             self.query_one('#metadata-bar', MetadataBarWidget).clear_metadata()
+        else:
+            yaml_viewer.set_keys(keys)
+        self.query_one('#snapshot-list', SnapshotListWidget).set_snapshots(self._snapshots or [])
         interaction_list = self.query_one('#interaction-list', InteractionListWidget)
         interaction_list.set_interactions(self._interactions or [])
         self._sync_view()
@@ -430,6 +469,24 @@ class MainScreen(Screen[None]):  # noqa: PLR0904
             'status.code': interaction.status_code,
             'request.method': interaction.method,
             'request.uri': interaction.uri,
+        }
+        self.query_one('#metadata-bar', MetadataBarWidget).set_metadata(metadata)
+
+    def on_snapshot_selected(self, event: SnapshotSelected) -> None:
+        """Preview the highlighted snapshot's body."""
+        snapshot = event.snapshot
+        result = PreviewResult(
+            content=snapshot.body,
+            formatter='python',
+            metadata={},
+            source_path=snapshot.name,
+            label=snapshot.name,
+        )
+        self.query_one('#preview-panel', PreviewPanelWidget).set_preview(result)
+        metadata = {
+            'snapshot': f'{snapshot.index + 1}/{len(self._snapshots or [])}',
+            'name': snapshot.name,
+            'line': snapshot.line,
         }
         self.query_one('#metadata-bar', MetadataBarWidget).set_metadata(metadata)
 

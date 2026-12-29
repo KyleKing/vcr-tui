@@ -17,6 +17,7 @@ from vcr_tui.preview.cassette import parse_cassette
 from vcr_tui.preview.diff import (
     Change,
     DiffOptions,
+    InteractionDiff,
     compare_interactions,
     describe_change,
     diff_cassette,
@@ -203,7 +204,7 @@ class TestRendering:
             '  + #0 POST https://api.test/new  201 OK',
             '  - #1 DELETE https://api.test/gone  200 OK',
             '',
-            '1 cassette(s) changed',
+            '1 file(s) changed',
         ]
 
     def test_render_nothing(self):
@@ -315,7 +316,9 @@ class TestGitBacked:
         assert set(by_name) == {'kept.yaml', 'removed.yaml', 'fresh.yaml'}
         assert by_name['fresh.yaml'].status == 'added'
         assert by_name['removed.yaml'].status == 'deleted'
-        (change,) = by_name['kept.yaml'].changed[0].changes
+        interaction = by_name['kept.yaml'].changed[0]
+        assert isinstance(interaction, InteractionDiff)
+        (change,) = interaction.changes
         assert (change.path, change.before, change.after) == ('$.v', '1', '2')
 
     def test_unparseable_new_version(self, repo: Path):
