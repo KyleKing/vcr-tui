@@ -5,16 +5,16 @@ requires = ["uv_build>=0.9.26,<2.0"]
 [dependency-groups]
 dev = [
   "pyright[nodejs]>=1.1.414",
-  "pytest-asyncio>=0.26.0",
+  "pytest-asyncio>=1.5.0",
   "pytest-textual-snapshot>=1.0.0",
-  "pytest>=8.0.0",
+  "pytest>=9.2.0",
 ]
 # Template-owned: `copier update` rewrites this group.
 # Add project dependencies to `dev` above or to `[project].dependencies`.
 # Keep these comments so project edits above merge cleanly.
 template = [
-  "calcipy[recommended]>=8.0.0",
-  "corallium>=2.2.0",
+  "calcipy[recommended]>=8.0.1",
+  "corallium>=2.4.1",
   "pyright>=1.1.414",
 ]
 
@@ -29,13 +29,14 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
 ] # https://pypi.org/classifiers/
 dependencies = [
-  "click>=8.3.3",
-  "platformdirs>=3.0.0",
-  "rich>=13.0.0",
-  "ruamel.yaml>=0.18.0",
-  "textual>=0.50.0",
+  "click>=8.5.1",
+  "platformdirs>=4.16.0",
+  "rich>=15.0.0",
+  "ruamel.yaml>=0.19.1",
+  "textual>=8.2.8",
   "tomli-w>=1.2.0",
 ]
 description = "TUI for previewing VCR cassettes and machine-generated files"
@@ -92,7 +93,7 @@ testpaths = ["tests"]
 # Docs: https://github.com/charliermarsh/ruff
 # Tip: uv run ruff rule unused-noqa
 line-length = 100
-required-version = ">=0.17.7,<0.18.0"
+required-version = ">=0.17.8,<0.18.0"
 target-version = 'py311'
 
 [tool.ruff.format]
